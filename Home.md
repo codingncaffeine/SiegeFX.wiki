@@ -1,1 +1,24 @@
-Welcome to the SiegeFX wiki!
+# SiegeFX Wiki
+
+SiegeFX is an open-source reimplementation of **Dungeon Siege** (Gas Powered Games, 2002), written in C# / .NET 8. It loads the original game's data files and runs them on a modern engine — no copyrighted assets are redistributed, you bring your own DS1 install.
+
+This wiki is the project's developer journal. It exists for two reasons:
+
+1. **So the next contributor doesn't relearn what we already learned the hard way.** Reverse-engineering a 2002 engine without source means most days are spent finding out a file format does the opposite of what its header says, or that a constant lives in a `.gas` file no one has read in twenty years. Those discoveries belong somewhere durable.
+2. **So readers who want to do the same thing for another old game can copy the workflow.** SiegeFX is one example of "how do you bring a vintage engine forward?" — the *pattern* of how we got here is more useful than the specific code.
+
+## Pages
+
+- **[Status](Status)** — current shipped version, what works, what's queued.
+- **[Engine Quirks and Stumbles](Engine-Quirks-and-Stumbles)** — the running list of DS1 / .NET / engine gotchas we've hit and how we resolved them. Read this *before* you start touching a new subsystem.
+- **[Phase 20 and v1.0 Polish Plan](Phase-20-and-v1.0-Polish-Plan)** — sub-slice plan from current build to v1.0.
+- **[Architecture](Architecture)** — solution layout, the four projects, where each subsystem lives.
+- **[Building and Running](Building-and-Running)** — dev setup, where to point DS1 data, how to use `test-all.bat`.
+
+## Game data
+
+You need a legitimate copy of Dungeon Siege (GOG, Steam, or original discs). Configure the engine to point at its `Resources` directory; SiegeFX reads `.dsres` / `.dsmap` tank files directly and never modifies them.
+
+## Contributing
+
+Issues and PRs live on the [main repo](https://github.com/codingncaffeine/SiegeFX). When you fix something subtle, write the fix up on **Engine Quirks and Stumbles** before you close the issue — the next person to brush up against that area should not have to find your commit message.
