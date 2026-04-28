@@ -63,6 +63,13 @@ If you fix a non-obvious bug, **add the entry here before you close the PR**. Th
 
 **Fix.** Read `art_mapping.gas` first when building any HUD/menu screen. Memory: `feedback_siegefx_ui_authenticity` and `project_siegefx_ui_gas`.
 
+### Pcontent rarity lives in template *names*, not in an attribute
+**What happened.** Wiring spec rolls (`#weapon/-rare(1)/200-314`, `#*/-unique(2)/175-286`), the obvious next step was "look up `equip_rarity` on each template and filter." The attribute doesn't exist. There's no `[gui][equip_rarity]`, no `[common][rarity]`, no enum field anywhere on the ~2,800 weapon/armor templates that ship in `Logic.dsres`. Rolling under the rarity flag was a no-op until we figured out where DS1 was actually keeping the tier.
+
+**Why.** DS1 splits the rarity signal across two different places. Uniques are mass-flagged for the normal-rolls path via `[common] is_pcontent_allowed = false` (every `cb_un_*` and `bo_*_un_*` template carries it; the runtime excludes them from generic specs). Beyond that, rarity is encoded in the template *name segments* — `_ra_` = rare, `_un_` = unique, else normal: `cb_2h_axe_battle_ra_028` is rare, `bo_bo_le_ra_010` is rare boots, `cb_un_2h_troll_rock` is unique. That's the same convention GPG's internal `gaspy` tooling parses in `equipment.py:parse_template_name`. Without name-segment classification, a `-rare(N)` modifier has nothing to filter on and falls back to the whole bucket, which is how we ended up with rare specs returning generic items.
+
+**Fix.** Two-step: at index time, walk each template name's segments after the type prefix and tag the entry with `Rarity = Normal | Rare | Unique`; at resolve time, the rarity-modifier branch (`-rare(N)` / `-unique(N)`) restricts candidates to the matching tier, and the normal branch additionally drops anything with `is_pcontent_allowed = false`. Two related quirks fall out of the same investigation: spec **power** has no attribute either — for weapons it's `round((attack.damage_min + attack.damage_max) / 2)`, for armor it's `round([defend][defense])` — and **armor templates don't author `[aspect][model]`** because helms, boots, and body chests are texture overlays on the body mesh (only shields ship a free-standing mesh). The indexer can't require `aspect.model` for armor or you lose 435 of the 870 entries. Diagnostic: `siegefx pcontent dump <tank>` lists every bucket with rarity tags and runs sample rolls under any spec. Memory: `project_siegefx_pcontent_resolver`.
+
 ---
 
 ## Actor / combat / progression
