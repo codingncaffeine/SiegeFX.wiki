@@ -14,6 +14,7 @@ This wiki is the project's developer journal. It exists for two reasons:
 - **[Phase 20 and v1.0 Polish Plan](Phase-20-and-v1.0-Polish-Plan)** — sub-slice plan from current build to v1.0.
 - **[Architecture](Architecture)** — solution layout, the four projects, where each subsystem lives.
 - **[Building and Running](Building-and-Running)** — dev setup, where to point DS1 data, how to use `test-all.bat`.
+- **[Diagnostic CLI Tools](Diagnostic-CLI-Tools)** — the `siegefx` CLI: every subcommand explained, with notes for modders, expansion authors, and people building new games on DS file formats.
 
 ## Game data
 
