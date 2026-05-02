@@ -15,6 +15,7 @@ This wiki is the project's developer journal. It exists for two reasons:
 - **[Architecture](Architecture)** — solution layout, the four projects, where each subsystem lives.
 - **[Building and Running](Building-and-Running)** — dev setup, where to point DS1 data, how to use `test-all.bat`.
 - **[Diagnostic CLI Tools](Diagnostic-CLI-Tools)** — the `siegefx` CLI: every subcommand explained, with notes for modders, expansion authors, and people building new games on DS file formats.
+- **[Auditing the Spell Catalog](Auditing-the-Spell-Catalog)** — the tool we built to make recreating DS1's ~70 spells in our engine tractable instead of a one-by-one grind. Includes a small piece of game-development history we surfaced in the process.
 
 ## Game data
 

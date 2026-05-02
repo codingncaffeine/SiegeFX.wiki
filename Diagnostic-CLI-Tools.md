@@ -181,8 +181,11 @@ Print every constant from `formulas.gas` (XP curves, regen rates, attack speeds 
 ### `siegefx balance curve <Logic.dsres> [--max-level=N] [--skill=melee|ranged|nature|combat|all] [--start=str,dex,int]`
 Project the level/HP/MP/damage curve up to level N for a given skill spec. The receipt for "are leveling rewards monotone?".
 
-### `siegefx spells <dump|show> <Logic.dsres> [<spell_name> [magic_level]]`
-Every shipped spell + its parameters at a given magic level.
+### `siegefx spells <dump|show|elements|eval|survey|visual-audit> <Logic.dsres> ...`
+- **dump / show** — every shipped spell + its parameters at a given magic level.
+- **elements** — bucket every offensive spell by element (fire / ice / lightning / acid / death / holy / generic).
+- **eval / survey** — exercise the SpellExpr math evaluator without standing up a full cast.
+- **visual-audit** [--verbose] [--filter=NAME] [--only-uncovered] — read every spell's compiled cast effect-script and report a per-spell verdict (COVERED / PARTIAL / UNCOVERED) plus the catalog-wide tally of effect primitives, unhandled verbs, and texture references. Drives the spell-VFX work plan from data instead of one-spell-at-a-time playtesting. See **[Auditing the Spell Catalog](Auditing-the-Spell-Catalog)** for the layman walk-through and what we found.
 
 ### `siegefx audio <coverage|sed-list> <Sound.dsres>`
 - **coverage** [--list-orphan-categories] [--list-unwired=PREFIX] — which audio cues are wired into the runtime, which categories are orphaned. The receipt for the audio backlog.
