@@ -188,6 +188,34 @@ voice:die:	* = s_e_env_break_container_wood;
 
 **Why.** Audio is intentionally graceful-fail (a missing SFX shouldn't crash the game). But the silence was indistinguishable from a missing file.
 
+### Music tracks live in `Sound.dsres` alongside SFX, not a separate `Music.dsres`
+**What happened.** First grep for music files looked for a dedicated `Music.dsres` tank, then fell back to checking `*.mp3` outside the tanks (in case the GOG re-release stripped CD-DA audio). Neither produced anything; appeared like the build shipped without music.
+
+**Why.** DS1's tank layout puts both SFX and music inside `Sound.dsres`. SFX live at `/sound/effects/*.wav` (~600 wavs); music at `/sound/music/*.mp3` (131 tracks across 44 theme categories). The naming convention encodes both: `s_e_*` is sound effects, `s_m_*` is music. `system/mss/Mp3dec.asi` next to the EXE is the Miles Sound System mp3 decoder DS1 calls into.
+
+**Fix.** Stream from the tank: `siegefx music play <Sound.dsres> <basename>` extracts the bytes via TankReader and hands them to a streaming MusicPlayer. SFX path was already wired through Sound.dsres for `/sound/effects/*.wav`; same handle now serves both. Memory: `reference_ds1_audio_tank_layout`.
+
+### `[mood_setting] standard_track` is mixed-case but mp3 paths are lowercase
+**What happened.** Mood definitions ship `standard_track = "s_m_Farmhouse_02"` and `s_m_Path2Crypts_01` with mid-string capitalization. The actual mp3 paths in the tank are all-lowercase (`/sound/music/s_m_farmhouse_02.mp3`). First wiring of `ApplyMoodMusic` used `string.Equals(StringComparison.Ordinal)` somewhere along the path and ate every region's music silently.
+
+**Why.** GPG's content tools normalized filenames at extraction but mood-author DS1 had different conventions across `s_m_main_theme` (lowercase) and `s_m_Farmhouse_02` (camel). Tank handles are case-insensitive; the GAS values are author-original.
+
+**Fix.** Use `OrdinalIgnoreCase` everywhere along the chain — `MoodStore` parse (already does), `ApplyMoodMusic`'s `s_m_` prefix strip, `PlayMusicTrack`'s `_currentMusicTrack` equality check, `TankReader` lookup. End-to-end case-insensitive resolution.
+
+### NLayer's `ReadSamples(byte[], offset, count)` returns BYTE count, not sample count
+**What happened.** First `MusicPlayer.FillBuffer` looped `while (sampleCount < target)` and asked NLayer for `ChunkBytes / 2` samples per call. NLayer happily decoded that many bytes (not samples) and the loop overflowed the chunk buffer in 1-2 iterations, producing garbage frames in OpenAL.
+
+**Why.** Some MPEG decoder libraries (NAudio.Lame is the canonical one) use sample-count semantics for their byte-overload arguments. NLayer's `MpegFile.ReadSamples(byte[], int offset, int count)` follows the .NET stream convention — `count` is byte count, return is byte count. The float-overload `ReadSamples(float[], …)` IS sample-count. Easy to mix up.
+
+**Fix.** Pass byte counts, accumulate byte counts. `int got = _decoder.ReadSamples(scratch, written, ChunkBytes - written); written += got;`. Sample math at the OpenAL upload boundary instead of at decode time.
+
+### `MoodStore.StandardTrack` was parsed but unused for ~6 months before SC-MUSIC consumed it
+**What happened.** Phase 21d-2a-xi's `MoodStore` shipped with `StandardTrack` and `BattleTrack` already in the parse tree, with an XML doc note saying "Captured for the future music-streaming slice; xi does not consume it." Six months later SC-MUSIC-C started reading `StandardTrack` and the comment became stale.
+
+**Why.** The xi author predicted the music slice would need these fields and pre-paid the parse cost; it's the right cost-amortization call (parsing later would have meant a separate sweep over 520 mood definitions). But "captured for future" comments rot if no follow-through ships.
+
+**Fix.** Update the xmldoc to "Consumed by Phase 22-SC-MUSIC-C's RenderHost.ApplyMoodMusic." The pattern itself is fine — just refresh the doc when the consumer lands. Memory: `feedback_phase_review_standing` (review-the-diff-as-someone-else's-PR catches stale comments).
+
 ### Material-specific break sounds split between two attribute paths
 **What happened.** Wired prop-break audio via `PlayDeathSfx`'s `[aspect][voice][die][*]` lookup; barrels were silent on shatter. Adding the `[physics][break_sound]` fallback fixed barrels but the same lookup also needed to skip empty values.
 
