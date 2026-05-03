@@ -2,9 +2,9 @@
 
 Drafted 2026-04-24 after `v0.14.0` (save/load) shipped. Each sub-slice ends in a tag-able commit; sub-slices a/b/c bundle into the minor version when the slice list is finished.
 
-## Phase 20 — NPCs / dialogue / quests → v0.15.0
+## Phase 20 — NPCs / dialogue / quests → v0.15.0 — SHIPPED
 
-DS1 ships dialogue as `say` topic trees in `world/contentdb/templates/.../*.gas` and quest definitions in `world/contentdb/quests/*.gas`. Both hang off the existing GAS parser. The runtime pieces missing: a topic tree walker, a dialogue UI panel, a quest state machine, a journal screen, a vendor UI, and goal markers.
+Tagged at `v0.15.0` (commit `9e91493`). DS1 ships dialogue as `say` topic trees in `world/contentdb/templates/.../*.gas` and quest definitions in `world/contentdb/quests/*.gas`. Both hang off the existing GAS parser. Slices 20a–20d landed dialogue runtime + panel, quest journal + persistence, NPC interaction + goal markers, and vendor trade UI; the table below is preserved as history.
 
 | Slice | Scope | Ship criterion |
 |---|---|---|
@@ -17,15 +17,29 @@ DS1 ships dialogue as `say` topic trees in `world/contentdb/templates/.../*.gas`
 
 ## Phase 21 — Content integration + v1.0 polish → v1.0
 
-Stop adding systems; harden, broaden, and balance what exists. Each sub-slice has a defined pass and a measurable end state.
+Stop adding systems; harden, broaden, and balance what exists. The slice list grew during execution as the spell-VFX work splintered.
+
+### Shipped during Phase 21
+- **21a** — Region-bulk load (full-asset region load-fuzz CLI, neighbor terrain preload, rolling preload as the player walks).
+- **21b** — Performance pass (`--diag` mode, zero-alloc render hot path, `Span<Matrix4x4>` skinning overloads, per-frame scratch buffers).
+- **21c** — Texture / asset coverage (NPC textures + static-prop layer, alpha-cutout foliage, 50,680 placements / 81 regions / 100% textured).
+- **21d-2a-i…viii / ix-xii** — equipment composition, hero variants, character creator, audio wiring (`MoodStore`, `SedStore`, GUI cue triplet, mood-driven ambient bed mixer).
+- **SC-SPELL-VFX-1/2/3 + AUDIT** — native spell rendering via `SfxRuntime`; `siegefx spells visual-audit` headless verifier; flurry / fireb / cylinder / sray / charge / polygonalexplosion / spe primitives; synthetic-catalog fallback.
+- **SC-SPELL-VFX-MOTION-HANDLE** — orbiter / trackball / lightsource / curve with parent-child motion linkage.
+- **SC-SPELL-VISUAL-A/B/C/D/E** — real cylinder ground-rings, sray streaks, fireb cones, additive Glow halo, and proper `sfx attach` / `rat` / `offset_bone` / `direction` dispatch.
+
+### Open slices (gates to v1.0)
 
 | Slice | Scope | Ship criterion |
 |---|---|---|
-| **21a** | Region-bulk load. Walk all ~150 shipped regions through the loader in CI; fix any SNO/AGP/ASP variants that choke. Streaming pass (pre-load ring around player, evict beyond). | Farmhouse → Wesrin Cross → Glitterdelve transition with no hang. |
-| **21b** | Performance pass. Startup budget under 2s to `fh_r1`; per-frame budget under 8ms at 1080p w/ 200 actors. Allocation audit. GC pause profiler hooked into `--diag`. | Budget table met. |
-| **21c** | Balance + bug bash. Compare XP/HP/damage/mana curves against DS1 source numbers (`formulas.gas`). Playtest Farmhouse → Castle Ehb. Fix every breaker; log cosmetic misses. | Main quest walkthrough completes without a save-quit-reload workaround. |
-| **21d** | Settings UI + installer polish. Options screen (resolution, audio mix, key rebind, sliders). First-run game-data path picker (GOG / Steam / disc). Save schema lock-in declared stable. | Zero-config first launch on a clean machine with a valid DS1 install. |
-| **21e** | `v1.0` release. Final round of bug closure, README/wiki refresh for general-audience readers, signed release artifact. | `v1.0` tagged + GitHub release published. |
+| **21d-2a-x** | Farmhouse → Castle Ehb playtest. Eyes-on the multi-region main-quest path. | Walkthrough completes without a save-quit-reload workaround. |
+| **SC-SPELL-VISUAL-F** | Per-bone resolution. `@weapon_bone` / `@kill_bone` / `@body_anterior` / `@head` look up real bones, not WeaponBonePos. | Emitter anchors land on the authored bone, not a single fallback. |
+| **SC-SPELL-VISUAL-G** | `waitfor` + collision. Async runtime gate so the 16 trackball-flight spells fire their post-flight impact bursts. | The PARTIAL-tagged spells in the audit flip to COVERED once impact lands. |
+| **SC-SPELL-VISUAL-H** | Per-script texture honoring. Each emitter binds its own `texture(b_sfx_*)` instead of falling back to defaults. | Audit's per-texture rollup matches DS1 author intent. |
+| **SC-INV-B / SC-SPELL-A** | Wire `CharacterPanel` and `SpellBookPanel` under the dock arrows next to the inventory toggle. | Both panels open from gameplay; spellbook display reads live state. |
+| **SC-SCROLL D–G** | Scroll ↔ spellbook drag flow + save-schema v6 bump. | Picked-up spell scrolls auto-add to spellbook; drag-from spellbook materializes the scroll on the cursor. |
+| **21e** | Settings UI + installer polish (options screen, first-run data-path picker, save-schema lock-in). | Zero-config first launch on a clean machine with a valid DS1 install. |
+| **21f** | `v1.0` release. Final bug closure, README/wiki refresh, signed release artifact. | `v1.0` tagged + GitHub release published. |
 
 ## Operating rules during 20 + 21
 

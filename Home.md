@@ -11,7 +11,7 @@ This wiki is the project's developer journal. It exists for two reasons:
 
 - **[Status](Status)** — current shipped version, what works, what's queued.
 - **[Engine Quirks and Stumbles](Engine-Quirks-and-Stumbles)** — the running list of DS1 / .NET / engine gotchas we've hit and how we resolved them. Read this *before* you start touching a new subsystem.
-- **[Phase 20 and v1.0 Polish Plan](Phase-20-and-v1.0-Polish-Plan)** — sub-slice plan from current build to v1.0.
+- **[Phase 20 and v1.0 Polish Plan](Phase-20-and-v1.0-Polish-Plan)** — Phase 20 (NPCs / dialogue / quests / vendors) shipped at `v0.15.0`; Phase 21a/b/c shipped; tracks the remaining 21d–21f slices to v1.0.
 - **[Architecture](Architecture)** — solution layout, the four projects, where each subsystem lives.
 - **[Building and Running](Building-and-Running)** — dev setup, where to point DS1 data, how to use `test-all.bat`.
 - **[Diagnostic CLI Tools](Diagnostic-CLI-Tools)** — the `siegefx` CLI: every subcommand explained, with notes for modders, expansion authors, and people building new games on DS file formats.

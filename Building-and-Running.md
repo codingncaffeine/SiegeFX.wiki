@@ -47,6 +47,12 @@ Default landing region is `fh_r1` (Farmhouse). Controls:
 | `F9` | Quickload |
 | WASD | Free-camera (when camera mode allows) |
 | Shift | Sprint |
+| `[` / `]` | Cycle the Primary spell slot through `SpellCatalog.All` (debug aid until the spellbook UI lands). |
+| `\` | Cycle which DS1 streak texture the lightning-bolt renderer samples (lightray_01 / _02 / _04 / streaks / sparkle01) for live A/B. |
+
+## Environment variables
+
+- `SIEGEFX_DEBUG_SPELLS=NAME[,NAME…]` — overrides the hardcoded spell loadout. First name slots into Primary, second into Secondary, the remaining names seed the placed-spell list. Until the spell-scroll pickup flow lands (see Phase 21-SC-SCROLL), this is how you test any non-default spell. Example: `set SIEGEFX_DEBUG_SPELLS=fireball,iceshard,lightning,shock_wave`.
 
 ## `test-all.bat`
 
@@ -62,15 +68,7 @@ When you ship a new phase, add an entry. If it isn't in `test-all.bat`, the next
 
 ## CLI tools
 
-The Browser is a WPF asset explorer (open `.dsres`, peek at templates and `.gas` files). The unified `siegefx` CLI (`SiegeFX.Tools`) covers tank inspection and `.raw` decoding:
-
-```
-siegefx tank info <path-to-dsres>
-siegefx tank list <path-to-dsres>
-siegefx tank extract <path-to-dsres> <internal-path> <output-file>
-siegefx raw info <path-to-raw>
-siegefx raw decode <path-to-raw> <output.png>
-```
+The Browser is a WPF asset explorer (open `.dsres`, peek at templates and `.gas` files). The unified `siegefx` CLI (`SiegeFX.Tools`) is the heavyweight: `tank` / `raw` / `asp` / `sno` / `prs` / `gas` / `region` / `world` / `anim` / `skrit` / `templates` / `pcontent` / `loot` / `formulas` / `spells` / `sfx` / `balance` / `audio` / `mood` / `ui` subcommand families. See **[Diagnostic CLI Tools](Diagnostic-CLI-Tools)** for the full surface, including the spell-VFX audit (`siegefx spells visual-audit`) and the headless sfx_script runner (`siegefx sfx run`).
 
 ## Development workflow
 

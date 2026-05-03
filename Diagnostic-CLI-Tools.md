@@ -10,7 +10,7 @@ This page explains what each tool does, why it exists, and what its output looks
 
 ## Why this lives in the SiegeFX repo, not its own
 
-The CLI is ~5,500 lines in one `Program.cs` plus the SiegeFX.Core asset readers it shares with the engine. Almost every receipt it produces is something the engine itself relies on — the runtime and the CLI parse the same `[instance_triggers]` matrix, walk the same SNO door graph, roll the same `pcontent` rarity tiers. Splitting them would mean maintaining the format readers in two places, which is exactly the bug pattern the receipts exist to catch. When v1.0 ships, the plan is to break the binary out into a `tools/` folder under the release as **Dungeon Siege Editor Tools** — same code, friendlier packaging.
+The CLI is ~6,500 lines in one `Program.cs` plus the SiegeFX.Core asset readers it shares with the engine. Almost every receipt it produces is something the engine itself relies on — the runtime and the CLI parse the same `[instance_triggers]` matrix, walk the same SNO door graph, roll the same `pcontent` rarity tiers. Splitting them would mean maintaining the format readers in two places, which is exactly the bug pattern the receipts exist to catch. When v1.0 ships, the plan is to break the binary out into a `tools/` folder under the release as **Dungeon Siege Editor Tools** — same code, friendlier packaging.
 
 ---
 
@@ -186,6 +186,13 @@ Project the level/HP/MP/damage curve up to level N for a given skill spec. The r
 - **elements** — bucket every offensive spell by element (fire / ice / lightning / acid / death / holy / generic).
 - **eval / survey** — exercise the SpellExpr math evaluator without standing up a full cast.
 - **visual-audit** [--verbose] [--filter=NAME] [--only-uncovered] — read every spell's compiled cast effect-script and report a per-spell verdict (COVERED / PARTIAL / UNCOVERED) plus the catalog-wide tally of effect primitives, unhandled verbs, and texture references. Drives the spell-VFX work plan from data instead of one-spell-at-a-time playtesting. See **[Auditing the Spell Catalog](Auditing-the-Spell-Catalog)** for the layman walk-through and what we found.
+
+### `siegefx sfx <list|show|parse|run> <Logic.dsres> ...`
+DS1 ships its particle/spell visuals as `sfx_script` blocks under `world/global/effects/`. These tools wrap the `SfxScriptStore` reader and the `SfxRuntime` VM.
+- **list** `<Logic.dsres> [--prefix=NAME]` — every shipped sfx_script with its source path; `--prefix` filters by name.
+- **show** `<Logic.dsres> <script-name>` — pretty-print one script body (the source the compiler eats).
+- **parse** `<Logic.dsres> <script-name>` — compile the script through `SfxRuntime` and dump the resulting IR.
+- **run** `<Logic.dsres> <script-name> [--ticks=N]` — tick the script headlessly through a counting `IParticleSink` stub for N ticks; reports per-primitive spawn counts (fire, smoke, steam, glow, spark, lightning, projectile, cylinder, sray, fireb). The receipt for "did the VM dispatch what the audit said it would?" without standing up GL.
 
 ### `siegefx audio <coverage|sed-list> <Sound.dsres>`
 - **coverage** [--list-orphan-categories] [--list-unwired=PREFIX] — which audio cues are wired into the runtime, which categories are orphaned. The receipt for the audio backlog.

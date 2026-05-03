@@ -25,11 +25,13 @@ src/
 | World streaming | `Core/World` | Door-graph BFS, cross-region stitching |
 | Actor / brain / combat | `Core/Actors` | Wander/Chase/Attack states, melee + spell, XP awards |
 | Pathfinding + nav | `Core/Nav` | A* on SNO walkable mesh; `NavFollower` is the position oracle |
-| Spells | `Core/Actors/PlayerSpellbook`, `Core/Assets/SpellTemplate` | Two-slot hotbar, mana/cooldown, projectile + heal |
+| Spells | `Core/Actors/PlayerSpellbook`, `Core/Assets/SpellTemplate`, `Core/Assets/SpellCatalog` | Two-slot hotbar + 10 placed; mana/cooldown; cast effects compile through `SfxScriptStore` → `SfxRuntime` → particle sink |
 | Save / load | `Core/Save` | JSON via `System.Text.Json`, atomic temp+replace, schema versioned |
 | Renderer | `Runtime/Render` | Silk.NET 2.23 OpenGL, VAO/VBO, custom shaders |
 | HUD / UI | `Runtime/Render` (`TextRenderer`, `BarRenderer`, `InventoryPanel`, `MenuButton`) | Bitmap-font glyph atlas, screen-down ortho |
 | Audio | `Runtime/Audio/AudioEngine` | OpenAL Soft via Silk.NET, 3D positional, graceful-fail |
+| SFX VM (sfx_script) | `Core/Sfx/SfxScriptStore`, `Core/Sfx/SfxRuntime` | Compiles DS1 `[effect_script*]` blocks to an IR and ticks them headlessly; same VM drives the live renderer and the `siegefx sfx run` audit |
+| Particle backend | `Runtime/Render/ParticleSystem` (impl of `Core/Sfx/IParticleSink`) | GL-billboard system; primitives: Fire / Smoke / Steam / Spark / Lightning / Projectile / Cylinder / Sray / Fireb / Glow halo |
 
 ## Cross-cutting design choices
 

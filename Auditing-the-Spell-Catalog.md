@@ -24,21 +24,20 @@ The output is one shopping list across the whole catalog. From the live run on s
 - **47 spells PARTIAL** — they use at least one ingredient we haven't built yet
 - **5 spells UNCOVERED** — no recognized ingredient at all (more on these below)
 
-And the priority-ordered list of ingredients still to build:
+After slices A–E shipped, the catalog visual-audit reports **16 distinct primitive `sfx create` kinds**, all OK except `sphere` (2 spells, MISS). The remaining gap moved from the primitive list to the verb list:
 
-| Ingredient   | Spells that need it |
-|--------------|---------------------|
-| `orbiter`    | 20 |
-| `trackball`  | 18 |
-| `cylinder`   | 12 |
-| `lightsource`| 9  |
-| `flurry`     | 7  |
-| `fireb`      | 5  |
-| `sray`       | 5  |
-| `curve`      | 4  |
-| (a few others, ≤1 spell) | — |
+| Unhandled verb | Spells that hit it | Severity |
+|----------------|--------------------|----------|
+| `worldmsg`     | 38 | soft  |
+| `get`          | 16 | soft  |
+| `waitfor`      | 16 | **CRIT** — gates the impact-burst sequencing |
+| `frandrange`   | 11 | soft  |
+| `camerashake`  |  4 | soft  |
+| `randrange`    |  2 | soft  |
 
-So instead of playtesting every spell to discover the gaps one by one, we know up front exactly what to build, in priority order. Adding the **orbiter** primitive alone will fix the visuals for **20 spells** in a single pass. Add **trackball** after that and we've covered another 18.
+`waitfor` is the only critical entry: a script that says *"wait for the projectile to collide before drawing the impact"* still runs to completion in our VM, so the impact burst lands at cast time instead of on hit. That's slice G's job. `sphere` is the last unmodeled primitive, hitting two spells.
+
+So instead of playtesting every spell to discover the gaps one by one, we know up front exactly what to build, in priority order. The audit drove slices A–E (cylinder ground rings, sray tapered streaks, fireb directional cones, motion-handle following for orbiter / trackball / lightsource / curve, additive Glow halos, and `sfx attach`/`rat`/`offset_bone`/`direction` real dispatch) — adding each landed dozens of spells at once. The remaining work is `waitfor` collision gating (slice G, 16 spells) and `sphere` (2 spells).
 
 ## A quick example
 
@@ -59,7 +58,7 @@ Here's *fireball*, by contrast:
                                            tex=b_sfx_fireball-01,b_sfx_smoke
 ```
 
-It uses `trackball` (the rolling ball that flies through the air toward the target) — we don't draw that yet. It also uses `waitfor`, which is how the recipe says "pause here until the ball collides with something." Until both of those land, fireball falls back to a placeholder visual. Verdict: partial.
+`trackball` (the rolling ball that flies through the air toward the target) is now a real renderer primitive after slice MOTION-HANDLE — it draws and the fire emitters track it correctly. Fireball still reads PARTIAL because it also uses `waitfor`, which is how the recipe says "pause here until the ball collides with something." Until that lands (slice G), the impact burst plays at cast time instead of on hit. Verdict: partial.
 
 ## The Easter egg
 
