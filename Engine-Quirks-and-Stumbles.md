@@ -31,6 +31,31 @@ If you fix a non-obvious bug, **add the entry here before you close the PR**. Th
 
 **Fix.** Treat `[[ ... ]]` as a literal token that round-trips through the AST untouched. Phase 16 picks them apart at execution time.
 
+### `.flm` animated-cursor frames have a 12288-byte stride, not 4096
+**What happened.** First decode of `b_gui_c_smash1.flm` (the animated hammer cursor) showed 21 frames, but every third frame was a clean hammer pose and the others were stale-overlay-looking pixels — "cycling numbers in a rectangle" was how the player described it in-game.
+
+**Why.** The file's actual layout is **7 frames of a 3-mip pyramid** (32×32 + 16×16 + 8×8 BGRA), with each mip padded to a **4096-byte alignment slot** = **12288 bytes per frame on disk**. Old D3D loaders pre-allocated mip slots at fixed stride for direct GPU upload; SiegeFX renders the cursor at 1:1 so mips 1 + 2 are dead weight on disk but always allocated. Reading at stride 4096 (as if every 32×32 BGRA slot was its own frame) ended up showing *all three mip slots* of every authored frame, producing the cycle-through-junk effect.
+
+**Fix.** Stride = 12288, read mip 0 only, skip the next 8192 bytes per frame. Math now: `smash1.flm = 7 × 12288 + 2048 trailer = 88064 ✓`, `grab1.flm = 10 × 12288 + 2048 = 124928 ✓`. Diagnostic CLI: `siegefx flm dump <file.flm> <out-dir>` writes every decoded frame as a PNG so the next time something looks off you can eyeball the contents instead of guessing the offset math. See `reference_ds1_cursors_flm.md`.
+
+### `b_gui_c_magic3` is a red sword overlaid on a blue magic glow — one sprite, not two
+**What happened.** Wired `cursor_cast_attack` (spell mode hovering an enemy) to `b_gui_c_magic3` per cursors.gas and the user reported "the red sword and glowing sword icon at the same time" — assumed double-draw bug.
+
+**Why.** DS1's authored sprite for `magic3` is *literally* both: a red sword silhouette with a blue magic glow drawn behind it. DS1 designers used compositional sprites to communicate "magic strike on enemy" (red = combat, blue = magic). It's one sprite that *looks* like two layered icons.
+
+**Fix.** Ship `b_gui_c_magic2` (the cast-on-terrain glow without the sword) for the spell-mode-on-enemy state instead. Loses fidelity to the original sprite but reads cleaner: red sword for melee, glow-only for magic, no overlap. `magic3` remains the fallback if `magic2` doesn't load.
+
+### Inline colon-shorthand attribute names can carry literal whitespace
+**What happened.** Per-material barrel/crate/pot break sounds weren't playing on shatter. `GetAttribute(t, "aspect", "voice", "die", "*")` returned null on every shipped breakable.
+
+**Why.** DS1 GAS supports inline colon shorthand for nested attributes — `voice:die: * = X;` inside an `[aspect]` block expands to `[aspect][voice][die][*] = X`. But the parser stores the attribute name *literally*, including whatever whitespace the author put between the colons. The barrel template ships:
+```
+voice:die:	* = s_e_env_break_container_wood;
+```
+…which the parser stored as the attribute name `voice:die:\t*` (tab between the second colon and the asterisk). Equality lookup against `voice:die:*` (no whitespace) missed every shipped barrel.
+
+**Fix.** Two-pass `FindAttr`: first try literal case-insensitive equality, then a whitespace-tolerant pass that strips internal whitespace from candidate attribute names before comparing. `GetAttribute` also walks the path progressively now — at every depth before descending it tries the colon-joined remainder as an attribute name, so the mixed inline-shorthand-inside-a-block case works without special-casing each call site. Audit receipt across all 81 shipped regions: 199 breakable templates resolve a break sound (158 wood / 36 clay / 4 stone / 1 die-scream) where pre-fix it was 0.
+
 ---
 
 ## Engine constants that aren't where you'd think
@@ -62,6 +87,13 @@ If you fix a non-obvious bug, **add the entry here before you close the PR**. Th
 **Why.** DS1's HUD coords / textures are wired through `/ui/interfaces/backend/art_mapping.gas`. The original layout is *in the game data*; you don't have to re-invent it.
 
 **Fix.** Read `art_mapping.gas` first when building any HUD/menu screen. Memory: `feedback_siegefx_ui_authenticity` and `project_siegefx_ui_gas`.
+
+### `[break_particulate]` lives under `[physics]`, not `[aspect]`
+**What happened.** Phase 17-SC-K shipped breakable barrels and they appeared to work — clicks landed, the prop disappeared in a smoke puff. Three phases later, attempting the proper material-aware shatter sound + frag debris pass, the breakability flag turned out to be `false` on every shipped barrel. Phase 17-SC-K had been shattering nothing — every "barrel break" was actually `TryClickToAttack`'s no-target fallback firing the same smoke puff at empty terrain.
+
+**Why.** The original Phase 17-SC-K code looked up `[aspect][break_particulate]`. DS1 *also* has an `[aspect]` block on every breakable, so the path looked plausible. But every shipped breakable template authors the frag list under `[physics][break_particulate]`. The chain walk at `aspect → break_particulate` returned null, `IsBreakable = false`, and `TryClickToBreakProp` skipped every barrel.
+
+**Fix.** Read `[physics][break_particulate]` instead. Audit CLI receipts after the fix: `siegefx region breakable-audit all` reports 1850 breakable placements / 1429 with pcontent / 9402 frag entries across all 81 shipped regions, where pre-fix it was 0. The `GetSection` chain walk on `TemplateStore` correctly resolves the inherited section from base templates (`base_breakable_wood`, `base_container_barrel`, etc.) so descendant templates that don't override the section still get the parent's frag list. Memory: `project_siegefx_breakable_barrels`.
 
 ### Pcontent rarity lives in template *names*, not in an attribute
 **What happened.** Wiring spec rolls (`#weapon/-rare(1)/200-314`, `#*/-unique(2)/175-286`), the obvious next step was "look up `equip_rarity` on each template and filter." The attribute doesn't exist. There's no `[gui][equip_rarity]`, no `[common][rarity]`, no enum field anywhere on the ~2,800 weapon/armor templates that ship in `Logic.dsres`. Rolling under the rarity flag was a no-op until we figured out where DS1 was actually keeping the tier.
@@ -95,6 +127,44 @@ If you fix a non-obvious bug, **add the entry here before you close the PR**. Th
 
 **Fix.** Save only the Wander state. Brain.Teleport clears `_attackFacing` and `_swingCooldown` and the world picks up where it left off in one tick.
 
+### `chore_attack` ships ~5 sub-anims and DS1 alternates them per swing
+**What happened.** Player melee swings always slashed in the same direction — never the L→R backhand the user remembered from DS1. The swing animation also felt "sped up", visibly cutting off before the arc completed.
+
+**Why.** Two coupled bugs:
+
+1. **Sub-anim picker stopped at first match.** `ActorSpawner.TryLoadChoreClip` walks `[anim_files]` and returns the first PRS that resolves. For `chore_attack` that's always `0mid = at` (the mid-swing R→L arc). DS1 ships up to 5 sub-anims (`0mid`/`high`/`loww`/`extr`/`qffg` — mid / overhead / low / lunge / quaff-fallback) and routes through a `select_attack` Skrit that picks among them per swing. With the picker truncating at one, every swing was the same clip.
+2. **Hardcoded duration of 0.6s.** `PlayChoreOnce("chore_attack", 0.6f)` truncated the override window before the clip's authored 0.83s for `fs1` (1H melee bucket). The clip got cut off at ~72% — never reached the follow-through pose.
+
+**Fix.** New `TryLoadAllChoreVariants` collects every authored sub-anim PRS into an array (capped at 2 — the user's observed cadence is a 50/50 alternation between R→L mid-swing and L→R high-backhand, not the full 5-roster). `Actor.AttackVariants` stashes the array, `Actor.SwingIndex` rotates through it, `Actor.PrepNextSwingClip()` swaps the picked variant into `Clips[chore_attack_idx]` and returns its authored `AnimLength`. Both `PerformPlayerSwing` and `PerformPropBreak` call it at swing time. Memory: `project_siegefx_breakable_barrels`.
+
+### Swing override duration needs a recovery pad past the clip's natural end
+**What happened.** Even after the swing-clip duration fix, the user reported the swing felt "sped up". The arc completed, but reverted to idle the moment the final frame played.
+
+**Why.** NPC brains pad `chore_attack` to `SwingPeriod * 0.85 ≈ 1.28s` for a 0.83s clip — clip plays in 0.83s, then the post-swing pose holds for ~0.45s before reverting. That follow-through window is what makes the swing read as weighty. The player path was passing the bare clip length, so the swing snapped straight back to idle the instant the arc finished.
+
+**Fix.** `PrepNextSwingClip` returns `AnimLength * 1.5` for the override window. Per-actor advance loop adds a non-dead end-hold branch (parallel to the existing dead-actor end-hold) that clamps `AnimTime` to `AnimLength - 0.01` while a chore override is draining — without the clamp the clip would wrap and replay during the pad window, which reads as a glitchy "swinging-twice" visual.
+
+### `[oneof*]` peer buckets resolve sequentially, not uniformly
+**What happened.** Initial `LootRoller` picked one child uniformly per `[oneof*]` and recursed with each child's chance. fh_r1 barrels (gold@0.35 + potion@0.05) dropped at ~17.5% for gold and ~2.5% for potions — far below the community-observed ~35% / ~5%.
+
+**Why.** DS1's `[oneof*]` semantic for chance-gated peers is "walk peers in order, first one whose chance passes wins, otherwise nothing." Under that reading, a fh_r1 barrel gets a 35% gold roll first; if it fails, an `0.65 × 0.05 = 3.25%` potion roll; otherwise empty (~62%). Matches the observed distribution. The pre-fix uniform-pick semantic forced each peer through a 50% selection gate before its own chance fired, halving the effective drop rates.
+
+**Fix.** `EmitFromBucket` walks children in authored order, fires the first whose chance passes, returns. Side effect: actor templates also drift toward more loot under the new semantic (krug grunt empty rate ~44% post-fix vs ~83% pre-fix), but in the direction the user's documented DS1 distribution prefers. Verified via `siegefx templates loot krug_grunt --rolls=10000`.
+
+### `[gold*]` and top-level placement need explicit handling
+**What happened.** Per-region barrel templates (`barrel_glb_fh_r1` etc.) authored `[gold*]` blocks that the LootTable parser didn't know about; krug + heroes templates put `[gold*]` directly under `[pcontent]` (no enclosing `[oneof*]` wrapper) which the outer-bucket loop also rejected. Result: every shipped gold drop was silently lost.
+
+**Why.** The early `LootTable.FromTemplate` only matched `IsOneof(header)` for outer pcontent children, and the inner `ParseBucket` only walked `oneof` headers as children. `[gold*]` is structurally a leaf with `chance / min / max` attributes — needs its own parse path.
+
+**Fix.** New `LootEntry` sentinel — `Slot = "gold"`, `Reference = "min-max"` — emitted from `[gold*]` / `[gold]` headers. Outer loop in `FromTemplate` accepts both `oneof` and `gold` headers. `LogPropLootDrop` (and now `LogLootDrop` for actor death too) routes gold entries through `_progression.CreditGold` directly with a "+N gold" floating-text cue, leaving non-gold items to land in the resulting `LootPile`. Without the gold split, the synthetic "12-15"-shaped LootEntry would resolve into the inventory as a ghost item.
+
+### `PlayerMeleeReach`'s fallback gate accepted the wrist-length AttackRange
+**What happened.** Hero walked too close to enemies and barrels — close enough to overlap their body bubble visually, making it hard to re-click the same target after a swing.
+
+**Why.** `HeroBaselineStats` ships `AttackRange = 0.5f` (intentional wrist-length for the bare-fist case). `PlayerMeleeReach` used `attacker.AttackRange > 0.1f ? attacker.AttackRange : MeleeReachFallback` — the gate accepted 0.5 (`> 0.1`) as the player's real reach. With the standoff multiplier of 0.95, the hero stopped at `0.95 * 0.5 = 0.475u` from any target's center — deep inside any ~1u-radius body. Two earlier "raise the standoff multiplier" attempts couldn't help because the underlying reach was already wrist-length.
+
+**Fix.** Threshold `0.1f → 1.5f` so anything below weapon-tip reach falls back to the proper melee distance (`MeleeReachFallback = 2.3f`). Net: hero plants ~2.18u from target center, ~1.18u clearance from a 1u-radius krug, ~1.68u from a 0.5u-radius barrel. Adjacent enough to swing but visibly not overlapping. Same path also added `SnapPlayerFacingTo(target)` at the top of `PerformPlayerSwing` and `PerformPropBreak` — pre-fold, finishing enemy 1 then attacking enemy 2 from the same melee position swung in the *old* direction (player facing only updated from movement deltas, and they hadn't moved between kills).
+
 ---
 
 ## Audio
@@ -117,6 +187,17 @@ If you fix a non-obvious bug, **add the entry here before you close the PR**. Th
 **What happened.** A spell with a typo'd variant ID would just play nothing — no error, no warning, no fallback.
 
 **Why.** Audio is intentionally graceful-fail (a missing SFX shouldn't crash the game). But the silence was indistinguishable from a missing file.
+
+### Material-specific break sounds split between two attribute paths
+**What happened.** Wired prop-break audio via `PlayDeathSfx`'s `[aspect][voice][die][*]` lookup; barrels were silent on shatter. Adding the `[physics][break_sound]` fallback fixed barrels but the same lookup also needed to skip empty values.
+
+**Why.** DS1's content teams used different conventions per material:
+- **Wood** barrels/crates/breakable doors: `[aspect][voice][die][*] = s_e_env_break_container_wood;`
+- **Stone / clay / metal** containers: `[physics][break_sound] = s_e_env_break_container_stone;`
+
+Same shipped sound library, different attribute paths. The `voice:die` form is the reusable "I died, here's my voice cue" hook (also used for screams on actor death); the `break_sound` form is dedicated to the static-prop shatter pipeline. Plus DS1's powder-keg variants author `break_sound = ;` (intentionally empty) to suppress the default cue and route through a camera-FX explosion instead.
+
+**Fix.** `PlayPropBreakSfx` walks both paths: prefer the voice/die hook (reusable cache with `PlayDeathSfx`'s registered cues), fall back to physics/break_sound, treat empty/whitespace as "no cue" so the powder-keg case stays silent. Audit shows clean per-material distribution: 158 templates wood / 36 clay / 4 stone / 1 die-scream (chapel window).
 
 **Fix.** Log variant typos at load time, not at play time. The game still runs without audio; you just see the missing IDs in the console at startup.
 
