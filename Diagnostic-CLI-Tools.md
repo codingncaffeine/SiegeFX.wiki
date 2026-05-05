@@ -36,7 +36,7 @@ DS1 textures are `.raw` files (paletted or RGBA, often with mipmaps). The decode
 - **info** — overall stats.
 - **skeleton** — bone tree dump.
 - **subsets** — per-subset triangle count, material, texture slot.
-- **trace-pose** `<file.asp> [prs-file] [time-frac]` — apply a PRS animation at a specific time-fraction and dump the resulting bone matrices. The receipt that proved the F1-F4 grip prerotation defaults landed correctly.
+- **trace-pose** `<file.asp> [prs-file] [time-frac]` — apply a PRS animation at a specific time-fraction and dump the resulting bone matrices. The receipt that proved the F1-F4 grip prerotation defaults landed correctly. **Standing rule:** before editing any HUD rect / PRS / UV math, run trace-pose on the affected chrome's ASP at the relevant state-PRS time first; bind-pose extents lie about where animated subsets actually land. See [Engine Quirks and Stumbles](Engine-Quirks-and-Stumbles#siegefx-asp-trace-pose-first-then-edit-chrome--ui-rects).
 - **uv-by-bone** — group UVs by which bone influences them. This is the receipt for catching "subset-N uses bone-K but its UVs sit in the body texture" misbindings.
 - **fuzz / subset-fuzz** — open every `.asp` in the tank and verify parse + subset bindings.
 
@@ -61,6 +61,24 @@ GAS is DS1's hierarchical config language (templates, regions, formulas, UI layo
 - **info** — token / node counts.
 - **dump** — pretty-print the parsed tree.
 - **fuzz** — parse every `.gas` in a tank; catches edge cases in the tokenizer (the `aspect:model = X;` flat shorthand was found this way).
+
+### `siegefx tsd dump <Terrain.dsres> [--name=NAME]`
+TSD (Texture Stage Descriptor) sidecars author DS1's water + waterfall animation, frame-by-frame. Every renderable terrain texture has a `.gas` next to its `.raw` declaring 1–2 stages of fixed-function pipeline state — layer textures, frame-cycle counts, per-second u/v shift, colorop. The CLI parses every `art/bitmaps/terrain/**.gas` in the tank, indexes by record name, and prints a summary plus sample records (filterable by `--name=substring`). Used to verify the `TsdStore` parser sees the recipes DS1 ships:
+
+```
+TSD records parsed:    3318
+  multi-layer (l2):    168       # waterfalls game-wide
+  frame-cycle (l1>1):  14        # river surface variants
+  layer1 has scroll:   45
+  layer2 has scroll:   143
+
+[b_t_grs01_wheelfallstatic-01]
+  layer1: textures=1 (b_t_grs01_wheelfallstatic-01) op=Modulate
+  layer2: textures=1 (b_t_grs01_rvr_dynamic) v/s=0.5 op=Modulate2x
+
+[b_t_dc01_rvr_water-2a-1]
+  layer1: textures=4 (b_t_dc01_rvr_water-2a-1 .. b_t_dc01_rvr_water-2a-4) spf=0.15
+```
 
 ---
 
