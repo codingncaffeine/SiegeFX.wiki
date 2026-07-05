@@ -1,12 +1,16 @@
 # Status
 
-**Current tag:** `v0.15.0` (NPCs / dialogue / quests / vendors). Phase 21 polish in progress; Phase 22–24 (music, options menu, main menu) shipped; SC-SPELL-VISUAL slices A–H + sphere shipped (56/0/5 audit: every offensive spell renders, 5 sound-only stubs DS1 itself authored). Latest: cross-region nav stitching (basements / cellars / caves / dungeons reachable from connected surface regions, 2026-05-14) + quest catalog resync against shipped `quests.gas` (2026-05-15).
+**Latest milestone tag:** `v0.15.0`. **`main` is well ahead of it** — a ~104-commit run (Phases 25–27) landed shops, the full spell universe, the party & companion system, the Field Commands panel, an authentic in-game options menu, a scripted intro, and interactive doors, all awaiting the next milestone tag.
 
-**Playable across the world.** Farmboy spawns in `fh_r1`, click-to-move and click-to-attack route through the live nav mesh — and now through cross-SNO / cross-region seams stitched from each region's authored `editor/stitch_helper.gas`, so the player can walk into basements, cellars, caves, and dungeons. Equipped weapons render on the hand bone, the HUD draws DS1 bitmap-font text, HP/MP bars derive from STR/DEX/INT, the inventory toggle (`I`) opens an 8×5 grid, `Esc` opens a pause menu, `Q`/`W` cast the slotted spells with per-element tinting (fireball orange, iceshard cyan, zap blue) plus 3D positional audio, and `F5`/`F9` quicksave/quickload restore the world losslessly. RMB on a `say`-tree NPC opens a branching dialogue panel; quests journal and persist across saves with canonical journal text mined from DS1's `quests.gas` (preserved typos and all); vendors stock and trade for gold dropped by enemies.
+**Early development — not finished software.** A lot is playable, but there's still a long way to go before a full Farmhouse → Castle Ehb playthrough. Published builds are development milestones, not a v1.0 candidate. Every claim below is backed by a headless `siegefx` audit — see [Receipts](Receipts).
 
-The boot path is now a double-clickable single-file `.exe`: Microsoft splash → GPG splash → Bink-stub fade → animated "Dungeon Siege" sword-drop logo → seven-button main menu → in-game. Music streams 131 mp3 tracks with mood-driven battle-track flips. The character creator picks gender / head / face / hair / shirt / pants over a live 3D preview. Region events (chimneys, fires, river / waterfall / foam, the farmhouse mill turning) all run through the same sfx_script VM as spell casts. Breakable barrels shatter into per-material frag debris (wood / stone / clay), drop loot at DS1's authored ~62/35/3 empty/gold/potion distribution, and play shipped per-material break sounds.
+## Where it is now
 
-## What works at v0.15.0
+The Farmboy spawns in `fh_r1` off a double-clickable single-file `.exe` (Microsoft splash → GPG splash → animated logo → seven-button main menu → a scripted intro sequence → in-game). Click-to-move and click-to-attack route through the live nav mesh, including cross-region seams into basements, cellars, caves, and dungeons — and DS1's Sims-style **cutaway fade** now hides the structure above you when you descend. Equipped weapons render and animate on the hand bone; the HUD draws DS1 bitmap-font text with HP/MP bars, a rotating compass, and a quest tracker.
+
+You can **recruit companions** through their authored conversation, kit them out on a per-companion **character sheet** (paper doll + backpack), and send the party through **six DS1 formations** from the **Field Commands** panel; followers fight with their own gear and path anywhere the player can. Enemies come in **melee, ranged, and spellcasting** flavors, arrive from template-defined **spawners**, raise **pack alerts**, and walk authored **patrol routes**. Casts fire the **full authored spell universe** through DS1's own sfx-script VM. Vendors stock and trade from template data; quests journal and persist; barrels shatter into per-material debris and drop authored loot; `F5`/`F9` quicksave/quickload restore the world losslessly; 131 mp3 tracks stream with mood-driven battle-track flips.
+
+## What works
 
 | Subsystem | State |
 |---|---|
@@ -14,33 +18,42 @@ The boot path is now a double-clickable single-file `.exe`: Microsoft splash →
 | Texture pipeline (`.raw` → bitmap) | Working |
 | GAS parser | Hierarchical templates + configs |
 | Static meshes (`.sno` terrain, `.asp` mesh) | On screen |
-| World streaming | Walk across connected SNO nodes |
-| Skeletal animation (`.prs` keyframes) | Working |
+| World streaming | Walk across connected SNO nodes; cross-region seams from `nodes.gas` + `stitch_helper.gas` wired into NavMesh adjacency |
+| Underground cutaway (SC-FADE-GROUPS) | DS1-correct `fade_nodes` — Sims-style upper-layer hide on basement/cellar descent. Render fade is whole-snode, nav fade is per-lnode (see [Architecture](Architecture)) |
+| Skeletal animation (`.prs`) | 1,962/1,962 shipped files parse; full per-actor chore dictionary (avg 5.99 clips/actor) |
 | Skrit VM | Interprets shipped `.skrit` |
-| Actor system + GAS spawn | 181 actors per region (krug/phrak/gremal/chicken/skrubb — 17 archetypes) |
-| Pathfinding + nav | A* on SNO walkable surfaces |
-| Combat + stats | HP/MP/armor from templates; melee + spell damage; loot drops |
-| Player character + input | RMB target / LMB move; camera follow |
-| Inventory + items | Grid inventory, equip slots, pickup |
-| UI / HUD | Bitmap font, HP/MP bars, inventory, pause menu |
-| Spells | Two-slot hotbar, mana drain, cooldowns, projectile + heal; sfx_script VM renders 14 of 16 catalog primitive kinds (cylinder/sray/fireb/orbiter/trackball/lightsource/curve/glow halos plus core fire/smoke/lightning/explosion/sparkles/flurry); see [Auditing the Spell Catalog](Auditing-the-Spell-Catalog) |
-| Water + waterfall animation (SC-TSD-ANIM) | Data-driven from per-texture TSD `.gas` sidecars (3,318 records). Frame-cycle river surfaces, multi-layer foam recipes (wheelfall, fall-bottom-static, fall-mist-08x08-static, rvr_static, broken-bridge-fall) blend the canonical `_dynamic` overlay at vshift 0.5/sec under modulate2x; mist drifts up at -0.20. Two-pass region draw + `glPolygonOffset` keeps foam from being depth-fought by adjacent plain-water tiles. CLI: `siegefx tsd dump <Terrain.dsres>`. |
+| Sfx-script VM (Phase 23) | Full SiegeFX Appendix-A parameter set on a deterministic timeline; committed goldens + offscreen filmstrip renderer |
+| Actor system + GAS spawn | 181 actors per region across 17 archetypes |
+| Mob AI (SC-MOB-*) | Attack modes (melee / ranged / caster), template-defined generators/spawners, pack alerts, `command.gas` patrol routes, authored perception + swing cadence |
+| Pathfinding + nav | Funnel-smoothed A* on SNO walkable surfaces; per-actor `NavTraversal` (land / water / lf gate) |
+| Combat + stats | HP/MP/armor from templates; melee + ranged + spell damage; loot drops |
+| Player character + input | LMB move / attack, RMB talk; camera follow; clickable doors |
+| **Party & companions (Phases 26–27)** | Conversation-driven recruitment; followers fight with their own gear and trail the leader through **six `formations.gas` formations**; no friendly-fire on party members |
+| **Field Commands panel** | Orders (attack / movement / target) + formation radio group + follow toggle, in authentic DS1 chrome |
+| **Per-companion character sheet** | Paper doll + backpack per companion, tiled beside the player's; live combat refresh on equip; class title + portrait |
+| Inventory + items | Grid inventory, equip slots, pickup, in-world pcontent |
+| Spells | 231-template universe; two-slot hotbar, mana / cooldowns, per-element tinting (fireball orange, iceshard cyan, zap blue), 3D positional cast audio |
+| Vendors / shops (Phase 25) | Resolve from template data; trade opens in-world; stock + pricing audited |
+| Quests | DS1-authentic journal screen + always-on HUD tracker; canonical text from `quests.gas` (typos preserved); persist across saves. Audit `siegefx quests audit World.dsmap`: 32 rows / 29 dialogue-covered / 0 MISSING / 3 expected ORPHAN |
+| Doors | Click-to-open (not proximity), hinge-accurate swing on the authored `.asp` hinge, positional open cue |
+| Compass (SC-COMPASS) | Rotating dial spec'd from `config/compass.gas`, with hide/show cover |
+| Water + waterfall animation (SC-TSD-ANIM) | Data-driven from per-texture TSD `.gas` sidecars (3,318 records); frame-cycle rivers + multi-layer foam recipes, two-pass draw + `glPolygonOffset` to beat depth-fighting (`siegefx tsd dump`) |
+| Breakable props (SC-BARREL) | 1,850 placements / 1,429 with pcontent / 9,402 frag entries / 199 templates with resolved break sounds across 81 regions |
+| Cinematics (SC-NIS) | Non-interactive-sequence engine; scripted opening with storyteller narration |
+| UI / HUD | Bitmap font, HP/MP bars, always-on data bar, inventory, in-game (Escape) menu |
+| Options menu | Video / Audio / Input / Game tabs in authentic DS1 common-control chrome; audio applies live |
+| Character creator | Gender / head / face / hair / shirt / pants over a live 3D preview; round-trips through save |
 | XP / leveling | Per-damage XP + kill bonus, auto-grow STR/DEX/INT |
-| Audio | OpenAL Soft 3D positional — cast/swing/hit/death/level-up cues |
-| Music (Phase 22-SC-MUSIC) | 131 mp3 tracks streamed via NLayer → OpenAL; mood-driven `standard_track` ↔ `battle_track` flips with 3s disengagement timeout; sample-continuous looping |
-| Save / load | F5/F9 quicksave; JSON schema, atomic write, schema versioned (current v9) |
-| Options menu (Phase 23) | F10 modal with Video / Audio / Input / Game tabs; audio sliders apply live; most other knobs persist-only until SC-OPTIONS-VIDEO-RUNTIME / SC-OPTIONS-PERSIST land |
-| Main menu (Phase 24) | Single-file `.exe` boots splash → GPG → Bink-stub → animated logo → seven-button menu; `--noVideo` skips intros |
-| Character creator (Phase 29-CD-CREATOR) | Gender / head / face / hair / shirt / pants over live 3D preview; name + variant axes round-trip through quicksave |
-| HUD data bar (Phase 22-A SC-HUD-DATABAR) | DS1's always-on bottom-row button strip: pause/play, HP/MP potion, labels, megamap, journal, menu — with quest-update pulse on the journal icon |
-| Breakable props (Phase 21-SC-BARREL) | 1,850 placements / 1,429 with pcontent / 9,402 frag entries / 199 templates with resolved break sounds across 81 regions |
-| Cross-region nav stitch (SC-NAV-CROSS-SNO-STITCH) | Intra-region doors from `nodes.gas` + cross-region doors from `stitch_helper.gas` wired into NavMesh adjacency. Player can walk into basement / cellar / cave / dungeon regions through any authored seam. |
-| Quest catalog (SC-QUEST-OBJ-A through F-RESYNC) | All 25 SP + 4 MP quest keys authored in DS1's `quests.gas` are catalogued with canonical ScreenName + stage-0 description text. Audit `siegefx quests audit World.dsmap` reports 32 catalog rows / 29 dialogue-covered / 0 MISSING / 3 expected ORPHAN. |
+| Audio + music | OpenAL Soft 3D positional cues; 131 mp3 tracks via NLayer with mood-driven `standard`↔`battle` flips (3s disengage), sample-continuous looping |
+| Save / load | F5/F9 quicksave; JSON schema, atomic write, schema-versioned |
 
 ## What's queued
 
-- **Phase 21 — Content integration + polish → v1.0.** In flight. SC-SPELL-VISUAL slices A–H + sphere shipped (56 COVERED / 0 PARTIAL / 5 UNCOVERED — the 5 are sound-only stubs DS1 itself authored as TODOs). Open work: underground-layer cutaway / overhead camera (DS1's Sims-style upper-layer-hide when in a basement region — mechanism still under investigation, plumbing parked behind `IsAbovePlayer` returning false), stair waypoint over-segmentation (zigzag descending stairs), and the Farmhouse → Castle Ehb end-to-end playtest. Full breakdown in [Phase 20 and v1.0 Polish Plan](Phase-20-and-v1.0-Polish-Plan).
+- **The end-to-end campaign** — a full Farmhouse → Castle Ehb playthrough is the near-term target.
+- **Weather** — DS1's region-scripted weather (rain / effects for authored areas) is not yet implemented.
+- **Level-up feedback** — the spinning skill-book flourish over the player's head on a skill level-up.
+- **Combat balance** — ongoing tuning as the caster / ranged / pack systems settle.
 
 ## What's deferred past v1.0
 
-Multiplayer, the *Legends of Aranna* expansion, mod loader, launcher integration. Out of scope until v1.0 ships.
+Multiplayer, the *Legends of Aranna* expansion, mod loader, and launcher integration — out of scope until v1.0 ships.

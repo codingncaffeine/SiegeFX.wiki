@@ -8,6 +8,7 @@ If you fix a non-obvious bug, **add the entry here before you close the PR**. Th
 - [Asset format quirks](#asset-format-quirks)
 - [Engine constants that aren't where you'd think](#engine-constants-that-arent-where-youd-think)
 - [Actor / combat / progression](#actor--combat--progression)
+- [World layers, fades & nav](#world-layers-fades--nav)
 - [Audio](#audio)
 - [Save / load](#save--load)
 - [.NET / interop](#net--interop)
@@ -253,6 +254,39 @@ The actor pipeline glues animation, AI, navigation, combat, loot, and progressio
 **Why.** `HeroBaselineStats` ships `AttackRange = 0.5f` (intentional wrist-length for the bare-fist case). `PlayerMeleeReach` used `attacker.AttackRange > 0.1f ? attacker.AttackRange : MeleeReachFallback` — the gate accepted 0.5 (`> 0.1`) as the player's real reach. With the standoff multiplier of 0.95, the hero stopped at `0.95 * 0.5 = 0.475u` from any target's center — deep inside any ~1u-radius body. Two earlier "raise the standoff multiplier" attempts couldn't help because the underlying reach was already wrist-length.
 
 **Fix.** Threshold `0.1f → 1.5f` so anything below weapon-tip reach falls back to the proper melee distance (`MeleeReachFallback = 2.3f`). Net: hero plants ~2.18u from target center, ~1.18u clearance from a 1u-radius krug, ~1.68u from a 0.5u-radius barrel. Adjacent enough to swing but visibly not overlapping. Same path also added `SnapPlayerFacingTo(target)` at the top of `PerformPlayerSwing` and `PerformPropBreak` — pre-fold, finishing enemy 1 then attacking enemy 2 from the same melee position swung in the *old* direction (player facing only updated from movement deltas, and they hadn't moved between kills).
+
+---
+
+## World layers, fades & nav
+
+DS1's basement/cellar "cutaway" — the upper structure fading out so you can see into the floor below — took three separate fixes across render, nav, and AI to land, and it's still a little rough at the overlap seams. The render-vs-nav geometry split it leans on is documented in [Architecture](Architecture).
+
+### DS1 fades are camera-side — the pathfinder must walk *through* hidden ground
+**What happened.** Early fade support hid the upper floor by dropping its triangles from the nav mesh too, so descending into a cellar produced hard pauses and a vanishing player body — the follower's standing/replan lookups treated the faded ground it was standing on as gone.
+
+**Why.** A DS1 `fade_nodes` fade is purely a *camera* effect. The world underneath is still physically there — you still walk on it, the pathfinder still expands across it. The only job the fade does nav-side is *layer selection*: a click should resolve to the visible layer, not the hidden one above it.
+
+**Fix.** Render fade and nav fade are separate gates. The pathfinder expands through fade-hidden triangles again and the follower treats hidden ground as physical; only click-picking (ray-pick + the click fallback) keeps skipping hidden tris so you target the floor you can see. Render fade is whole-snode granular, nav fade is per-lnode — see [Architecture](Architecture).
+
+---
+
+### The basement isn't *revealed*, it's *held hidden* while you're inside — via box-family triggers
+**What happened.** The obvious model — "fade the upper floor when the camera can see into the hole" (a frustum/reveal test) — never matched DS1. Sections stayed hidden or popped at the wrong times.
+
+**Why.** Measuring `special.gas` with `region layout --dump` disproved the reveal theory: all 96 hc_r1 basement nodes sit within 26u of the entrance, and nothing anywhere reveals sections 3/4, so a frustum reveal can't be the mechanism. DS1's hide-basement triggers are BOX-FAMILY templates (`trigger_fade_nodes_box`) whose "out" fade holds only while a party member is inside the volume — the existence of the separate `trigger_fade_node_offonly_box` variant is the tell that the normal box is meant to restore on exit.
+
+**Fix.** Box-family trigger instances restore their held "out" fade groups on the row's falling edge (when you leave the volume); "in" reveals stay sticky; `offonly` variants are excluded; `trigger_generic` choreography is untouched. An `F7` diagnostic dumps the live fade state to a log file for chasing the remaining seam bugs.
+
+---
+
+### XZ-only aggro let mobs see through floors
+**What happened.** A surface krug would aggro on the player standing in the cellar directly below it — "spotted me from across the map."
+
+**Why.** Aggro distance was XZ-only, so a target one floor down but nearly overhead read as point-blank.
+
+**Fix.** Aggro (and pack alerts) gained a vertical band of ~one story (4u): a target outside that Y band can't be spotted. Horizontal sight now uses the authored `[mind] sight_range` (krug 14u) rather than the old hardcoded 8u.
+
+> **Still rough.** Overlapping fade boxes can re-occlude a section you've partially revealed. A per-applier ref-count attempt was reverted (it traded one artifact for another); the clean model for overlapping volumes is still open.
 
 ---
 

@@ -47,6 +47,25 @@ src/
 
 **Save schema is a public contract.** From `v0.14.0` onward, bumping `CurrentSchemaVersion` requires a migration path in `SaveStore.Load`, not silent acceptance.
 
+## SNO geometry: render vs. nav are parallel, not unified
+
+A DS1 SNO file ships **two parallel representations of its geometry**, and a lot of behavior depends on knowing which one you're touching.
+
+**Render side** (`SnoModel.Corners[]` + `SnoModel.Surfaces[]`)
+- One flat `Corner` pool per SNO — position, normal, RGBA, UV.
+- `Surface[]` is keyed by **texture/material**. Each surface carries a triangle-index range into the corner pool plus the texture name.
+- There is no per-logical-region grouping in the render structures. A single mesh draw walks all surfaces; the only natural unit of culling is the whole SNO.
+
+**Nav side** (`SnoModel.LogicalGroupings[]`, a.k.a. "lnodes")
+- Separate `NavFace[]` arrays carrying full A/B/C vertices (not indices into the render corner pool — the nav simplifier produces different topology than the render mesh).
+- Each grouping has a `FloorKind` (Floor / Water / Ignored), a coarse AABB, and (in shipped DS1 SNOs) its own BSP tree.
+- Logical groupings are NAV-ONLY. They do not drive rendering.
+
+**Consequences.**
+1. `fade_nodes(snode_guid, lnode_a, lnode_b, ..., mode)` from `special.gas` targets logical groupings, but DS1's renderer cannot natively hide *part* of an SNO's render geometry — there's no triangle→lnode reverse map in the on-disk format. The way it works in practice is that "fade the upper structure of the farmhouse" enumerates ALL the snode's lnodes (e.g. lnodes 1..5) and the runtime effectively hides the whole snode. The basement is a different snode entirely.
+2. SiegeFX implements this the same way: **render fade is whole-snode-granular, nav fade is lnode-granular.** The render gate consults `_fadedSnodeCounts` (any-lnode-hidden ⇒ skip the whole snode); the nav gate consults `NavMesh.FadeHidden[]` which is per-triangle via `SourceSnodeGuid` + `SourceLnodeIndex`.
+3. Partial-snode-fade cases (gas lines that list only some lnodes of a snode plus some of another) exist but are rare in shipped DS1 data — they appear on small architectural pieces where each snode has only one or two lnodes, so "fade one lnode" and "fade the snode" produce the same result. If a partial-fade case ever needs true per-lnode rendering, the load-time work is: build a per-triangle lnode map from the corner-pool positions back into `LogicalGrouping.Faces` via spatial lookup, then either split the mesh into per-lnode submeshes or pipe per-vertex lnode index into the shader.
+
 ## Where to start reading
 
 1. `Runtime/Render/RenderHost.cs` — owns the window, GL context, input, main loop. The orchestrator.
