@@ -286,7 +286,7 @@ DS1's basement/cellar "cutaway" — the upper structure fading out so you can se
 
 **Fix.** Aggro (and pack alerts) gained a vertical band of ~one story (4u): a target outside that Y band can't be spotted. Horizontal sight now uses the authored `[mind] sight_range` (krug 14u) rather than the old hardcoded 8u.
 
-> **Still rough.** Overlapping fade boxes can re-occlude a section you've partially revealed. A per-applier ref-count attempt was reverted (it traded one artifact for another); the clean model for overlapping volumes is still open.
+> **Still rough — parked near the finish.** The reveal is nondeterministic *per entry*: in a single session you can leave the cellar and come back and get a different result, so the fade application is racing something on entry (trigger tick order vs. player-position / node state) rather than sitting in a stuck state. A separately-seen overlapping-fade-box re-occlusion had a per-applier ref-count fix that was reverted for trading one artifact for another. `F7` dumps the live fade state to a log for the next attempt.
 
 ---
 
