@@ -9,6 +9,7 @@ If you fix a non-obvious bug, **add the entry here before you close the PR**. Th
 - [Engine constants that aren't where you'd think](#engine-constants-that-arent-where-youd-think)
 - [Actor / combat / progression](#actor--combat--progression)
 - [World layers, fades & nav](#world-layers-fades--nav)
+- [Character appearance: composited, not chosen](#character-appearance-composited-not-chosen)
 - [Audio](#audio)
 - [Save / load](#save--load)
 - [.NET / interop](#net--interop)
@@ -287,6 +288,37 @@ DS1's basement/cellar "cutaway" — the upper structure fading out so you can se
 **Fix.** Aggro (and pack alerts) gained a vertical band of ~one story (4u): a target outside that Y band can't be spotted. Horizontal sight now uses the authored `[mind] sight_range` (krug 14u) rather than the old hardcoded 8u.
 
 > **Still rough — parked near the finish.** The reveal is nondeterministic *per entry*: in a single session you can leave the cellar and come back and get a different result, so the fade application is racing something on entry (trigger tick order vs. player-position / node state) rather than sitting in a stuck state. A separately-seen overlapping-fade-box re-occlusion had a per-applier ref-count fix that was reverted for trading one artifact for another. `F7` dumps the live fade state to a log for the next attempt.
+
+---
+
+## Character appearance: composited, not chosen
+
+The hero you build in the character creator isn't picked from a shelf of finished skins — DS1 *composites* it, layer by layer, at load time. Reconstructing that from the shipped bytes alone (the 2023 source leak is off-limits) meant decoding the actual textures and looking at them, then cross-checking against the retail game.
+
+### Five appearance levers, but the mesh has only two texture slots
+**What happened.** The creator exposes six rows — gender, head, face, hair, shirt, pants — yet `siegefx asp info` on `m_c_gah_fb_pos_a1.asp` reports **2 textures, 5 subsets**: slot 0 (skin) is drawn by four subsets, slot 1 (clothing) by one. Two slots can't independently hold a head, a face, hair, a shirt, and pants.
+
+**Why.** DS1 builds each slot from *overlay families*. Decoding the shipped `.raw`s and viewing them made it plain: `b_c_gah_fb_skin_NN` is a face+arms atlas; `b_c_gah_fb_hair_NNN` is a **hair-only overlay** (hair painted in the head region, blank everywhere else); `b_c_pos_aN_shrt_NNN` paints the **torso**, `b_c_pos_aN_pant_NNN` the **legs**. So the skin slot = base skin + hair overlay, and the clothing slot = shirt + pants overlays. The tell was in the texture `.gas` descriptors: they're TSDs with a `layer1texture1` field — the multi-layer hook the engine composites through.
+
+**Fix.** Composite the two slots on the CPU by alpha-blending the overlays over a base and uploading the result (see the two entries below).
+
+---
+
+### The levers were labelled for one thing and wired to another
+**What happened.** In the creator the arrows plainly changed the *wrong* features — "Head" reshaped the body, and hair/shirt/pants barely produced distinct results.
+
+**Why.** Because the mesh only exposes two slots, an earlier pass folded everything into them with index arithmetic: Head cycled the body mesh, Hair was folded into the *skin* atlas, and Shirt and Pants both folded into a single *clothing* atlas. The separate hair / shirt / pants overlay families DS1 actually ships were never used, so no lever matched its label. Playing the retail game beside the preview pinned the true mapping: **Head = hairstyle** (which overlay = the *shape*), **Hair = colour** of that style, **Face = skin / skin-tone**, and **Shirt** / **Pants** their own overlays — with hairstyles gender-locked, which falls out of the `fb` / `fg` family stem for free.
+
+**Fix.** Rewire each lever to its real family and enumerate the variants that actually ship. Skin numbering is sparse and salted with blank placeholder slots — and some of the "extra" skins are real NPC faces, not creator options — so blanks are detected (fully transparent or a single flat colour) and skipped rather than cycled.
+
+---
+
+### Composite by alpha, not by region — why the first attempt broke
+**What happened.** An earlier compositing attempt "broke face details" and was reverted to the folding hack. The obvious approach — blit each overlay into a hardcoded rectangle of the atlas (a head box, a torso box, a legs box) — is exactly the trap.
+
+**Why.** Those rectangles never line up perfectly; a few pixels of drift and the face smears. But the overlays don't need regions at all: the `.raw` format is **BGRA 8888 with a real alpha channel**, and each overlay is painted only in its own area with everything else transparent. The overlay's own alpha *is* the mask.
+
+**Fix.** Alpha-blend each overlay over the base pixel-for-pixel — no rectangles, no drift. Hair **colour** is the single thing that can't be recovered clean-room (the exact style×colour grid lives in the unreadable source), so it's a recolour tint: neutralise the hair overlay to luminance, then multiply by a palette colour, so one style can be any colour. The composite feeds both the live 3-D preview and the spawned player.
 
 ---
 
