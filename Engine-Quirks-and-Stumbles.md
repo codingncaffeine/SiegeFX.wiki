@@ -291,6 +291,15 @@ DS1's basement/cellar "cutaway" — the upper structure fading out so you can se
 
 ---
 
+### Terrain tiles knew where to sit — not which way to face
+**What happened.** The ground rendered like a jigsaw assembled by someone who had every piece in the right spot but had turned each one: correct tile, correct texture, correct position — yet the pattern didn't meet across the seams.
+
+**Why.** *Where* each tile sits was never in question. SNO tile geometry and corner UVs are read verbatim off disk, and the assembled world is navigable, so the data fixes placement completely. What the data can't tell you is that terrain was inheriting the shared mesh shader's unconditional V-flip — authored for the skinned-NPC pipeline — which mirrored every tile's texture for no reason. No field on disk is "wrong"; the renderer was simply facing each texture the wrong way, and nothing in the bytes says so.
+
+**Fix.** Since the right orientation isn't recoverable from the data, we made it findable by eye: a `U` dev key that cycles all eight square-tile orientations (four rotations × two mirrors) live in-game. Cycling to the one where the pattern connected identified it in seconds — and it turned out to be the flip that *cancels* the inherited one, i.e. the raw authored UVs with no flip at all. A single global orientation fixed the entire ground, which also proved the problem was never per-tile.
+
+---
+
 ## Character appearance: composited, not chosen
 
 The hero you build in the character creator isn't picked from a shelf of finished skins — DS1 *composites* it, layer by layer, at load time. Reconstructing that from the shipped bytes alone (the 2023 source leak is off-limits) meant decoding the actual textures and looking at them, then cross-checking against the retail game.
