@@ -35,7 +35,7 @@ src/
 
 ## Cross-cutting design choices
 
-**No platform-specific code in `Core`.** The Browser (WPF) and Runtime (Silk.NET window) own their own platform glue. `Core` runs anywhere .NET 8 runs.
+**No platform-specific code in `Core`.** The Browser (WPF) and Runtime (Silk.NET window) own their own platform glue. `Core` runs anywhere .NET 11 runs.
 
 **One source of truth for actor position.** `NavFollower.Position` is private-set; external mutation goes through `Teleport`. Save load uses this. Avoids desync with the path-trace state.
 

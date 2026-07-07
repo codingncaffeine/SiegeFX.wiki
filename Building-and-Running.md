@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- **.NET 8 SDK** (latest patch).
+- **.NET 11 SDK** (latest patch).
 - **Windows 10/11.** The Runtime uses Silk.NET, which is portable, but the Browser is WPF and the test harness is `.bat`. Linux/macOS contributors can still work in `Core` and `Runtime` headlessly.
 - **A legitimate copy of Dungeon Siege.** GOG, Steam, or original discs. SiegeFX reads `.dsres` / `.dsmap` tank files directly and ships no copyrighted assets.
 

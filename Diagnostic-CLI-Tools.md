@@ -4,7 +4,7 @@ SiegeFX ships with a single CLI binary, `siegefx`, that's grown into a fairly se
 
 This page explains what each tool does, why it exists, and what its output looks like. It's intentionally long — every command on this page was written to answer a specific real-world question while building SiegeFX, and that context tells you when to reach for which tool.
 
-> **Run it.** `dotnet src/SiegeFX.Tools/bin/Release/net8.0/siegefx.dll <command> ...`. The repo's `test-all.bat` driver stitches dozens of these together as a regression harness — read it for canonical examples.
+> **Run it.** `dotnet src/SiegeFX.Tools/bin/Release/net11.0/siegefx.dll <command> ...`. The repo's `test-all.bat` driver stitches dozens of these together as a regression harness — read it for canonical examples.
 >
 > **Path note (MSYS / Git Bash):** prefix the command with `MSYS_NO_PATHCONV=1` (or `MSYS2_ARG_CONV_EXCL='*'`) when you pass region paths beginning with `/world/...`. Without it, MSYS rewrites the slash and the tool reports "0 actors / 0 placements" because the lookup goes against `/C:/Program Files/Git/world/...`.
 
@@ -235,6 +235,6 @@ UI-mesh subset and bone breakdown — the receipt for chrome / character-creator
 
 ## Future packaging
 
-When SiegeFX hits v1.0, the plan is to ship `siegefx.exe` (or the .NET cross-platform DLL) bundled in a **`tools/`** folder of the release as **"Dungeon Siege Editor Tools"** — the binary stays the same, but the discoverability improves. Until then, build from source: `dotnet build SiegeFX.sln -c Release` and look in `src/SiegeFX.Tools/bin/Release/net8.0/`.
+When SiegeFX hits v1.0, the plan is to ship `siegefx.exe` (or the .NET cross-platform DLL) bundled in a **`tools/`** folder of the release as **"Dungeon Siege Editor Tools"** — the binary stays the same, but the discoverability improves. Until then, build from source: `dotnet build SiegeFX.sln -c Release` and look in `src/SiegeFX.Tools/bin/Release/net11.0/`.
 
 If you're using these tools for a project of your own, [open an issue](https://github.com/codingncaffeine/SiegeFX/issues) — we'd love to know what you're building, and the answer to "should we add a flag for X?" is usually yes.

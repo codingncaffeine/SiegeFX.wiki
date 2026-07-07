@@ -1,6 +1,6 @@
 # SiegeFX Wiki
 
-SiegeFX is an open-source reimplementation of **Dungeon Siege** (Gas Powered Games, 2002), written in C# / .NET 8. It loads the original game's data files and runs them on a modern engine — no copyrighted assets are redistributed, you bring your own DS1 install.
+SiegeFX is an open-source reimplementation of **Dungeon Siege** (Gas Powered Games, 2002), written in C# / .NET 11. It loads the original game's data files and runs them on a modern engine — no copyrighted assets are redistributed, you bring your own DS1 install.
 
 This wiki is the project's developer journal. It exists for two reasons:
 
