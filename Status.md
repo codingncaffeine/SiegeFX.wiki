@@ -1,8 +1,10 @@
 # Status
 
-**Latest milestone tag:** `v0.15.0`. **`main` is well ahead of it** — a ~104-commit run (Phases 25–27) landed shops, the full spell universe, the party & companion system, the Field Commands panel, an authentic in-game options menu, a scripted intro, and interactive doors, all awaiting the next milestone tag.
+**Current release: [`v0.0.1` — First Playable Alpha](https://github.com/codingncaffeine/SiegeFX/releases/tag/v0.0.1)** (prerelease, self-contained Windows x64 build).
 
-**Early development — not finished software.** A lot is playable, but there's still a long way to go before a full Farmhouse → Castle Ehb playthrough. Published builds are development milestones, not a v1.0 candidate. Every claim below is backed by a headless `siegefx` audit — see [Receipts](Receipts).
+**About the version reset:** earlier tags (`v0.7.0`–`v0.15.0`) tracked internal engine milestones and climbed far faster than the project's actual maturity. With the first *playable* build, versioning restarted at `0.0.1` and now tracks playability toward 1.0 = a complete Farmhouse → Castle Ehb campaign. The old milestone release notes are preserved on the [Release Archive](Release-Archive) page.
+
+**Alpha — not finished software.** The campaign's world mechanics are function-complete (a completability audit walks all 81 regions with zero unhandled interactive components), but this build exists to find out how far real players can actually get. Every claim below is backed by a headless `siegefx` audit — see [Receipts](Receipts).
 
 ## Where it is now
 
@@ -41,7 +43,10 @@ You can **recruit companions** through their authored conversation, kit them out
 | Breakable props (SC-BARREL) | 1,850 placements / 1,429 with pcontent / 9,402 frag entries / 199 templates with resolved break sounds across 81 regions |
 | Cinematics (SC-NIS) | Non-interactive-sequence engine; scripted opening with storyteller narration |
 | UI / HUD | Bitmap font, HP/MP bars, always-on data bar, inventory, in-game (Escape) menu |
-| Options menu | Video / Audio / Input / Game tabs in authentic DS1 common-control chrome; audio applies live |
+| Options menu | Video / Audio / Input / Game + new Advanced tab in authentic DS1 chrome; resolution/fullscreen, shadows, filtering, gamma, object detail, VSync, frame cap, anisotropy, MSAA, point-light budget, UI scale — runtime-wired and persisted |
+| Weather + moods | Region-scripted rain / snow / fog / lightning with mood-driven transitions |
+| World mechanics (alpha sweep) | Elevators/lifts, levers, chests + traps, breakables, locked gates + keys, shrines, world gold, logic-gizmo networks, use-toggled progression doors — campaign-audit table empty across all 81 regions |
+| HUD customization | Shift+drag repositioning for HUD pieces with magnetic snapping; global UI-scale slider; positions persist |
 | Character creator | Gender / head / face / hair / shirt / pants over a live 3D preview; round-trips through save |
 | XP / leveling | Per-damage XP + kill bonus, auto-grow STR/DEX/INT |
 | Audio + music | OpenAL Soft 3D positional cues; 131 mp3 tracks via NLayer with mood-driven `standard`↔`battle` flips (3s disengage), sample-continuous looping |
@@ -49,9 +54,10 @@ You can **recruit companions** through their authored conversation, kit them out
 
 ## What's queued
 
-- **The end-to-end campaign** — a full Farmhouse → Castle Ehb playthrough is the near-term target.
-- **Weather** — DS1's region-scripted weather (rain / effects for authored areas) is not yet implemented.
-- **Level-up feedback** — the spinning skill-book flourish over the player's head on a skill level-up.
+- **The end-to-end campaign** — a full Farmhouse → Castle Ehb playthrough, now in the hands of alpha testers.
+- **Interior lighting fidelity** — some dungeon interiors render darker than retail; a lighting pass is in progress.
+- **Stair pathing** — descending certain staircases can zigzag.
+- **Key rebinding** — the Hotkeys screen is read-only for now.
 - **Combat balance** — ongoing tuning as the caster / ranged / pack systems settle.
 
 ## What's deferred past v1.0
