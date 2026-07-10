@@ -8,10 +8,9 @@ You need SiegeSmith running (it finds your DS1 install automatically) and the Si
 
 ## Step 0 — Open the World Builder and name your game
 
-Open the **World Builder** from SiegeSmith's main window. On the **Map** tab (bottom), set:
-- **Map name** — becomes the tank name (`map_<name>.dsmap`) and the folder tree inside it.
-- **Region name** — your first region.
-- **Mod identity** — author, version, one-line description. These write a manifest into the packed map so a distributed file says who made it.
+Open the **World Builder** from SiegeSmith's main window (**World → Open World Builder…**). In the bottom tabs:
+- **Map** tab: **Map name** (becomes the tank name, `map_<name>.dsmap`) and **Region name**.
+- **Region** tab: **Mod identity** — author, version, one-line description. These write a manifest into the packed map so a distributed file says who made it.
 
 The viewport's empty-state text lists all the camera and editing controls; **F1** shows them any time.
 
@@ -36,8 +35,8 @@ The viewport's empty-state text lists all the camera and editing controls; **F1*
 ## Step 3 — Light and atmosphere
 
 1. **Lights** tab: add a **directional light** and tune its color/direction — the viewport shades live. Add **point lights** by the campfire; the **Radii** overlay shows their reach.
-2. **Map** tab → **Atmosphere**: set fog (e.g. near 8, far 60, color `#9AA5B1`) and tick **Audition fog in viewport** to tune it live. Add rain + lightning, or snow, and wind if you want weather in Play.
-3. **Mood & music**: set ambient/standard/battle tracks (import your own MP3s in Step 6 if you like).
+2. **Region** tab → **Atmosphere**: set fog (e.g. near 8, far 60, color `#9AA5B1`) and tick **Audition fog in viewport** — then just **drag the fog boxes** and watch it move. Add rain + lightning, or snow, and wind if you want weather in Play.
+3. **Region** tab → **Mood & music**: set ambient/standard/battle tracks (import your own MP3s in Step 6 if you like).
 
 ## Step 4 — Enemies, loot, and patrols
 

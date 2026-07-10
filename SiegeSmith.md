@@ -6,11 +6,17 @@
 
 Because SiegeSmith shares SiegeFX's code for tanks, GAS, SNO/ASP meshes, RAW textures, PRS animation, and the Skrit VM, everything it shows you is exactly what the engine will load. There is no separate, subtly-different tooling parser — the World Builder's preview literally renders the same `nodes.gas` it saves, through the same region-layout code the engine uses.
 
-## The guides
+## The manual
 
-- **[World Builder Guide](SiegeSmith-World-Builder-Guide)** — every feature of the level editor explained: what it's for and how to use it. Terrain painting, object scatter, multi-select, instance overrides, patrol routes, triggers, dialogue, quests, atmosphere, overlays, prefabs, validation, packaging — all of it.
-- **[Making a Game from Scratch](SiegeSmith-Making-a-Game)** — the step-by-step walkthrough: from an empty viewport to a playable, distributable `.dsmap` with terrain, monsters, an NPC with dialogue, a quest journal, loot, weather, and music.
-- **[Modder's Guide](SiegeSmith-Modders-Guide)** — working with the *original* game: reading the shipped data, rebalancing templates, retexturing, and the classic folder-mod → build-tank → install loop.
+The original Siege Editor was famously hard to learn, and the old community documentation buried the answers in theory. This manual is built the other way around — **start from what you want to do**:
+
+- **[How do I…?](SiegeSmith-How-Do-I)** — one-line answers, intent → exact control. Start here.
+- **[Making a Game from Scratch](SiegeSmith-Making-a-Game)** — the guided walkthrough: empty viewport to a playable, distributable `.dsmap` with terrain, monsters, an NPC with dialogue, a quest journal, loot, weather, and music.
+- **[World Builder Guide](SiegeSmith-World-Builder-Guide)** — the level editor reference: every panel, every control, what it writes.
+- **[Studio Guide](SiegeSmith-Studio-Guide)** — the main window: the Tank Explorer, every format viewer, GAS editing with live validation, mod projects, build-and-install.
+- **[Modder's Guide](SiegeSmith-Modders-Guide)** — working with the *original* game: reading shipped data, rebalancing, retexturing, and the folder-mod → build-tank → install loop.
+
+Inside the app, **F1** shows the controls cheat sheet, every field has a tooltip, each Inspector page names the file it writes, and the status bar explains every action.
 
 ## The studio at a glance
 
