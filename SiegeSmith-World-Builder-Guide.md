@@ -24,7 +24,7 @@ Open the World Builder from SiegeSmith's main window. It is non-modal: keep it o
 
 ## 2. Camera & navigation
 
-- **Left-drag** orbit · **right-drag** pan · **middle-drag** spin · **wheel** zoom.
+- **Left-drag** orbit · **right-drag** pan · **middle-drag** spin · **wheel** zoom — deep zoom is allowed: you can get close enough to inspect a single prop, and picking stays accurate all the way in.
 - **W A S D** fly, **Q / E** down/up — hold **Shift** for 3× speed, **Ctrl** for slow. The **Speed** combo in the toolbar scales all of it. Flying works whenever the cursor is over the viewport and you're not typing in a text box.
 - **F** — focus the selection: the camera jumps to whatever is selected (object, marker, or node).
 - **Ctrl+1…4** save camera bookmarks; **1…4** recall them. Pan, angles, and zoom all round-trip.
@@ -136,6 +136,7 @@ Select a placed **actor**, tick **🚶 Draw patrol route**, then click waypoints
 - **Visibility eyes**: spatial families (objects, emitters, decals, lights, triggers, commands) each have a show/hide toggle. Hidden families neither render **nor pick** — hide the trigger layer while you decorate.
 - **Overlay checkboxes** above the tree: **Volumes** (trigger boxes), **Radii** (light discs), **Nav** (flag cubes), **Bounds** (node boxes). All translucent, never clickable, never affect the camera framing.
 - Every **Inspector** page carries a "→ writes *file*" hint, so you always know which gas file you're authoring.
+- **Every number field is scrubbable** (the ⇔ cursor shows it): drag horizontally on the box to change the value live — the viewport follows the drag — or click once to type. **Shift** = fine steps, **Ctrl** = coarse. A whole drag is one undo step. Scrubbing the fog distances retunes the viewport audition in real time.
 
 ---
 
