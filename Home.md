@@ -10,7 +10,7 @@ This wiki is the project's developer journal. It exists for two reasons:
 ## Pages
 
 - **[Status](Status)** — current release, what works, what's queued.
-- **[SiegeSmith](SiegeSmith)** — the modding studio and world builder that ships in this repository alongside the engine.
+- **[SiegeSmith](SiegeSmith)** — the modding studio and world builder that ships in this repository alongside the engine. Its guides: the **[World Builder Guide](SiegeSmith-World-Builder-Guide)** (every editor feature), **[Making a Game from Scratch](SiegeSmith-Making-a-Game)** (empty viewport → distributable map), and the **[Modder's Guide](SiegeSmith-Modders-Guide)** (editing the original game).
 - **[Engine Quirks and Stumbles](Engine-Quirks-and-Stumbles)** — the running list of DS1 / .NET / engine gotchas we've hit and how we resolved them. Read this *before* you start touching a new subsystem.
 - **[Architecture](Architecture)** — solution layout, the projects, where each subsystem lives.
 - **[Building and Running](Building-and-Running)** — dev setup, where to point DS1 data, how to use `test-all.bat`.
