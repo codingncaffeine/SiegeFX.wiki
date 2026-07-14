@@ -49,6 +49,17 @@ One line per question, straight to the control. Deep detail lives in the **[Worl
 | …play it? | **Play ▶**. After edits, **⟲ Sync game** restarts the running session in one click. |
 | …ship it? | The status bar names the packed `.dsmap` — that one file is your game. |
 
+## Multi-region worlds — stitching
+
+| How do I… | Do this |
+|---|---|
+| …grow my map beyond one region? | **World** tab → **Import sibling region (nodes.gas)…** — every region keeps its own files; stitches join them. |
+| …stitch two regions together? | Pick a **free door on this region** and one **on the sibling** (the lists, or the blue/violet door cubes in the viewport) → **Create reciprocal stitch**. Both sides are written together. |
+| …see the neighbouring region while I stitch? | Automatic — **Ghost neighbours in viewport** draws it translucent at its exact in-game position the moment a stitch lands. |
+| …tell which doorway is which? | Free doors show as **blue cubes** (this region) and **violet cubes** (the selected sibling); the picked pair enlarges. |
+| …spot a broken or one-sided stitch? | The **world mini-map** — a **dashed red line** is dangling; the diagnostics readout and **Validate** name it too. |
+| …disconnect two regions? | Select the stitch in the list → **Delete selected stitch** (removes both sides). |
+
 ## Spell & ambient effects — the Effects Lab
 
 | How do I… | Do this |
@@ -70,7 +81,6 @@ One line per question, straight to the control. Deep detail lives in the **[Worl
 | …make my own terrain tile? | Custom tab → **Custom .sno tile** (flat or ramp, your texture, walkable). |
 | …build terrain in Blender? | Export glTF → Custom tab → **Import terrain mesh** — walkable, nav-built, in the Nodes palette immediately. |
 | …put doorways on my Blender terrain? | Add Empties named `door1`, `door2`… with **+Z aimed out of the room** before exporting (or tick fallback N/E/S/W sides). |
-| …see the neighbouring region while stitching? | It's automatic — **Ghost neighbours in viewport** (World tab) shows it translucent once a stitch lands; blue/violet cubes mark the free doors. |
 
 ## Modding the original game
 
