@@ -58,7 +58,8 @@ One line per question, straight to the control. Deep detail lives in the **[Worl
 | …grow my map beyond one region? | **World** tab → pick a shipped region in the dropdown → **Add** (straight from the game's tanks), or browse for a custom nodes.gas. |
 | …stitch two ORIGINAL-game regions together? | Load one via Region tab → **Load a region from the game**, add the other from the World tab dropdown, then stitch their doors. |
 | …stitch two regions together? | Pick a **free door on this region** and one **on the sibling** (the lists, or the blue/violet door cubes in the viewport) → **Create reciprocal stitch**. Both sides are written together. |
-| …see the neighbouring region while I stitch? | Automatic — **Ghost neighbours in viewport** draws it translucent at its exact in-game position the moment a stitch lands. |
+| …see where a region will sit BEFORE stitching it? | Pick a free door on each side — the neighbour previews in **bronze** at the prospective join; stitch to keep it, or pick different doors and watch it move. |
+| …see the neighbouring region while I stitch? | Automatic — committed neighbours draw translucent grey-blue at their exact in-game position. |
 | …tell which doorway is which? | Free doors show as **blue cubes** (this region) and **violet cubes** (the selected sibling); the picked pair enlarges. |
 | …spot a broken or one-sided stitch? | The **world mini-map** — a **dashed red line** is dangling; the diagnostics readout and **Validate** name it too. |
 | …disconnect two regions? | Select the stitch in the list → **Delete selected stitch** (removes both sides). |
