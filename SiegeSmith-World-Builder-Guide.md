@@ -12,12 +12,12 @@ Open it from the main window: **World → Open World Builder…** (non-modal —
 
 | Area | What lives there |
 |---|---|
-| **Toolbar** (top) | Left: Textured/Wireframe, **FX live/static**, Reset view, **Ortho/Perspective**, fly **Speed**, **15° rot snap**, Undo/Redo. Right: **search everything** (Ctrl+F), Save region, **Validate**, **Test terrain ▶**, **Play ▶**, **⟲ Sync game**. |
+| **Toolbar** (top) | Left: the **View ▾** menu (textured/wireframe/FX/ortho/rot-snap/ghosts, reset, maximize), **▤ Commands** (the command palette), fly **Speed**, Undo/Redo, **⛶ maximize viewport** (F11). Right: **search everything** (Ctrl+F — type `>` for commands), Save region, **Validate**, **Test terrain ▶**, **Play ▶**, **⟲ Sync game**. |
 | **Palette** (left) | Tabs: **Nodes** · **Objects** · **Effects** · **Lights** · **Logic** · **Custom**. |
 | **Viewport** (center) | The live preview — it renders the exact `nodes.gas` the builder saves, through the engine's own region-layout code. |
 | **Outliner** (right, top) | One tree of everything placed, grouped by family with color dots, **visibility eyes**, and the **overlay toggles**. |
-| **Inspector** (right, bottom) | Properties of whatever is selected. Every page carries a "→ writes *file*" hint naming the gas file it authors. |
-| **Bottom tabs** | **Region** (load/save, mod identity, mood & music, atmosphere) · **Graph** (logic graph views) · **World** (multi-region stitching) · **Map** (map name, quests, validation). |
+| **Inspector** (right, bottom) | Properties of whatever is selected. Every page carries a "→ writes *file*" hint naming the gas file it authors. Triggers and conversations show a summary here and edit **full-width in the bottom panels**. |
+| **Editor dock** (bottom tabs) | **Region** (load/save, mod identity, mood & music, atmosphere) · **Triggers** (the full logic editor) · **Dialogue** (the conversation editor) · **Graph** (logic graph views, with a **⤢ Taller dock** toggle) · **World** (multi-region stitching) · **Map** (map name, quests, validation). Resize it with the splitter above. |
 | **Status bar** | Explains every action, names packed file paths, and coaches you when something can't happen yet. |
 
 ## 2. Camera & viewport
@@ -112,9 +112,9 @@ The tab's legend maps marker colors: **fire** orange · **smoke** grey · **trig
 ### Triggers (→ `objects/special.gas`)
 A trigger is a condition→action machine anchored to a node (drag its teal marker to position it; the **Volumes** overlay draws its activation box, sized from its bounding-box condition).
 
-Inspector structure:
-- **Template** — must resolve (e.g. `trigger_generic`); a typo silently never fires, and validation checks it.
-- **Rows** — add/delete; each row is an independent condition-set → action-set. Row flags: **single_shot** (fires once), **start_active** (false = dormant until a `we_trigger_activate` message arms it), **flip_flop** (parsed, author-only in SiegeFX), and an optional **occupants_group**.
+Triggers edit in the **full-width Triggers panel** (bottom dock — it opens automatically when you add one, and the Inspector's "Edit rows ↓" button jumps there). Four resizable panes, left to right:
+- **Triggers** — every trigger in the region, plus its **template** (must resolve, e.g. `trigger_generic`; a typo silently never fires, and validation checks it).
+- **Rows** — add/delete; each row is an independent condition-set → action-set. Row flags: **single_shot** (fires once), **start_active** (false = dormant until a `we_trigger_activate` message arms it), **flip_flop** (parsed, author-only in SiegeFX), **reset** (seconds before the row can refire), and an optional **occupants_group**.
 - **Conditions** (ANDed) — pick a verb, type the args, optionally **when_false**, a **group**, and a **delay** (seconds). Verbs: `receive_world_message` · `actor_within_sphere` · `party_member_within_sphere` · `go_within_sphere` · `party_member_within_bounding_box` · `party_member_within_node` · `party_member_entered_trigger_group` · `party_member_left_trigger_group`.
 - **Actions** (sequential) — verb + args + group/delay. Verbs: `send_world_message` · `mood_change` · `set_interest_radius` · `fade_node` / `fade_nodes` / `fade_nodes_global` · `change_quest_state` · `call_sfx_script`.
 - Args are written exactly as gas expects — e.g. condition `party_member_within_bounding_box` args `2,2,2`, action `send_world_message` args `"we_req_activate",0x04000002`.
@@ -124,10 +124,10 @@ AI orders and cinematic steps. **Kinds:** `cmd_ai_patrol`, `cmd_ai_dojob`, `cmd_
 
 ## 10. Conversations & dialogue
 
-**Add conversation** (Logic tab) → `conversations/conversations.gas`. In the Inspector:
-- **Key** — `conversation_` prefix is added automatically.
-- **Bind to selected placed actor** — wires the conversation into the actor selected in the Outliner's Objects group; the engine plays it on talk.
-- **Lines** — add/delete; each line has **order** (the sequence), **screen text**, an optional voice **sample**, a **choice** kind (blank · `more` · `potential_member`), **quest_dialog** and **nis** flags, and **activate_quest** — starting a quest when the line is spoken. The activate_quest box suggests the shipped catalog's keys *plus this map's own quests*.
+**Add conversation** (Logic tab) → `conversations/conversations.gas`. It opens the **full-width Dialogue panel** (bottom dock) — three resizable panes:
+- **Conversations** — every conversation, its **key** (`conversation_` prefix added automatically), **Bind to selected placed actor** (wires it into the actor selected in the Outliner's Objects group; the engine plays it on talk).
+- **Lines** — the ordered line list, add/delete.
+- **Line** — **order**, an optional voice **sample**, a **choice** kind (blank · `more` · `potential_member`), **quest_dialog** and **nis** flags, **activate_quest** (suggests the shipped catalog's keys *plus this map's own quests*), and a **screen-text box that fills the pane** — write real dialogue, not a keyhole.
 
 ## 11. Quests — the journal
 
@@ -152,7 +152,9 @@ Read-the-wiring views over the real data — the editors stay the source of trut
 
 - **Ctrl+Z / Ctrl+Y** cover *everything*: terrain, placements, effects, lights, trigger rows/conditions/actions, dialogue lines, quests, nav flags, brush strokes, prefab placements, group operations, scrub drags — each gesture is one step.
 - **Autosave** packs the whole region (the same pipeline as Play) into `%APPDATA%\SiegeSmith\autosave` every 3 minutes when something changed. Crash recovery = load the newest autosave.
-- **Ctrl+F — search everything**: one box over every family *including dialogue text and quest names*; picking a result selects it and jumps the camera there.
+- **Ctrl+F — search everything**: one box over every family *including dialogue text and quest names*; picking a result selects it and jumps the camera there. **Enter runs the first hit.**
+- **The command palette** — type `>` in the search box, press **Ctrl+Shift+P**, or click **▤ Commands**: every editor action (validate, play, add-anything, imports, panel jumps, view toggles) with its shortcut, filtered as you type. Commands also appear after content matches in plain searches, so nothing is palette-only.
+- **F11 / ⛶ — maximize the viewport**: palettes and docks collapse so the 3D view takes the whole window; toggle again restores every width.
 - **F1** — the hotkey cheat sheet overlay.
 
 ## 15. The Region tab — load/save, identity, mood, atmosphere

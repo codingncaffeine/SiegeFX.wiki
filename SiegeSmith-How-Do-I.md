@@ -41,8 +41,10 @@ One line per question, straight to the control. Deep detail lives in the **[Worl
 | …light a scene? | Lights tab → **Add sun** (whole scene) or **point light** (local glow). |
 | …add fog / rain / snow / wind? | Region tab → **Atmosphere** (tick **Audition fog** to tune it live). |
 | …set the music? | Region tab → **Mood & music** — ambient / standard / battle tracks. |
-| …make something happen when the player arrives? | Logic tab → **Add trigger volume** → give its row a `party_member_within_bounding_box` condition and a `send_world_message` action. |
-| …give an NPC dialogue? | Logic tab → **Add conversation** → add lines → **Bind to selected placed actor**. |
+| …make something happen when the player arrives? | Logic tab → **Add trigger volume** — the full-width **Triggers panel** opens below: give its row a `party_member_within_bounding_box` condition and a `send_world_message` action. |
+| …give an NPC dialogue? | Logic tab → **Add conversation** — the **Dialogue panel** opens below: write lines, then **Bind to selected placed actor**. |
+| …run any editor command without hunting for it? | **▤ Commands** (or **Ctrl+Shift+P**, or type `>` in search) — every action, filtered as you type; Enter runs the first hit. |
+| …get the viewport out of the panels' way? | **F11** (or the **⛶** button) — everything collapses around the 3D view; press again to restore. |
 | …start a quest from dialogue? | On the line, set **activate_quest** to your quest key (Map tab → Add quest defines it). |
 | …see all my logic wiring at once? | **Graph** tab — click any box to edit it; grey stubs = dangling references. |
 | …check nothing is broken? | Toolbar **Validate** — red rows name exactly what to fix, and **clicking a red row jumps to the offender**. |
