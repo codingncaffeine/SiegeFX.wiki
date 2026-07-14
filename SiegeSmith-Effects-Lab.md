@@ -25,8 +25,11 @@ Builder — keep both open).
   edit it. Keep the same name and your version **overrides the stock effect** in maps you
   package; rename it to make a new effect instead.
 - **New** creates a fresh project script with a commented starter body.
-- Set the **assets folder** first (toolbar, right side) — the same folder the World
-  Builder bundles. Saved scripts land in `world/global/effects/<name>.gas` inside it.
+- The **assets folder** ("project" here means this folder, *not* a `.ssproj`): the first
+  time you click Copy or New, SiegeSmith asks you to pick it — any folder laid out like a
+  tank (`art/…`, `world/…`). It's **shared with the World Builder and remembered across
+  sessions**; scripts save into `world/global/effects/<name>.gas` inside it and bundle
+  into every map you pack.
 
 ## The live preview
 
@@ -75,7 +78,8 @@ engine merges a map's `world/global/effects` over the stock library at load — 
 ## Five-minute tour
 
 1. World ▸ Open Effects Lab. Pick `fireball`. Watch it fly caster → target.
-2. **Copy to project.** Change `flamesize(1.75)` to `flamesize(4)`. Watch it fatten live.
+2. **Copy to project** — first time it asks for your assets folder (pick or create any
+   folder; it's remembered). Change `flamesize(1.75)` to `flamesize(4)`. Watch it fatten live.
 3. Drag the Target slider to 12 m. The projectile flies farther; the impact waits for it.
 4. Hit **Render** under Engine filmstrip and compare the engine-true frames.
 5. **Save**, open the World Builder, add a trigger with action
