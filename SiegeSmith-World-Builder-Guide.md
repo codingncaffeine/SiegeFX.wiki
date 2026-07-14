@@ -185,8 +185,8 @@ Multi-region worlds: each region keeps its own files; **stitches** record door p
 ## 18. Validate, Test, Play, Sync, ship
 
 - **Validate** — run the checklist first; it names exactly what to fix (§16).
-- **Test terrain ▶** — packs a `.dsmap` and launches the SiegeFX engine on the terrain alone (works from the first node).
-- **Play ▶** — packs the *playable* map — start position, seed player, everything you authored — and launches the engine: walk it, fight your monsters, talk to your NPC, watch the journal fill.
+- **Test terrain ▶** — geometry only: packs a `.dsmap` and launches the engine with a fly-around camera. No character, no game systems — the quick "does it load and look right" check (works from the first node).
+- **Play ▶** — the real thing: packs start position + a test hero and launches the engine **with a controllable character**. Walk your map, fight your monsters, talk to your NPC, watch the journal fill — and **cross your stitched borders on foot**: with *Mark connections in Play* ticked (World tab, default on), a flame burns at your side of every stitched doorway so the crossing is easy to find. The flames are pack-time only — never saved into your region.
 - **⟲ Sync game** — while a Test/Play session runs, one click closes it, repacks the region with your current state, and relaunches the same mode. The edit→see loop is a single button.
 - The status bar names the packed `.dsmap` path after every launch — that self-contained file (terrain, placements, logic, dialogue, quests, moods, your custom art/audio/templates, the identity manifest) **is** your distributable game. Players run it with the SiegeFX engine; for retail-game folder-mods use the studio's Build Tank flow instead ([Studio Guide](SiegeSmith-Studio-Guide)).
 
