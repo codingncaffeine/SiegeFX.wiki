@@ -55,7 +55,8 @@ One line per question, straight to the control. Deep detail lives in the **[Worl
 
 | How do I… | Do this |
 |---|---|
-| …grow my map beyond one region? | **World** tab → **Import sibling region (nodes.gas)…** — every region keeps its own files; stitches join them. |
+| …grow my map beyond one region? | **World** tab → pick a shipped region in the dropdown → **Add** (straight from the game's tanks), or browse for a custom nodes.gas. |
+| …stitch two ORIGINAL-game regions together? | Load one via Region tab → **Load a region from the game**, add the other from the World tab dropdown, then stitch their doors. |
 | …stitch two regions together? | Pick a **free door on this region** and one **on the sibling** (the lists, or the blue/violet door cubes in the viewport) → **Create reciprocal stitch**. Both sides are written together. |
 | …see the neighbouring region while I stitch? | Automatic — **Ghost neighbours in viewport** draws it translucent at its exact in-game position the moment a stitch lands. |
 | …tell which doorway is which? | Free doors show as **blue cubes** (this region) and **violet cubes** (the selected sibling); the picked pair enlarges. |
