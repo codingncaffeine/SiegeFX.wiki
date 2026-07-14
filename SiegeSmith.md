@@ -13,6 +13,7 @@ The original Siege Editor was famously hard to learn, and the old community docu
 - **[How do I…?](SiegeSmith-How-Do-I)** — one-line answers, intent → exact control. Start here.
 - **[Making a Game from Scratch](SiegeSmith-Making-a-Game)** — the guided walkthrough: empty viewport to a playable, distributable `.dsmap` with terrain, monsters, an NPC with dialogue, a quest journal, loot, weather, and music.
 - **[World Builder Guide](SiegeSmith-World-Builder-Guide)** — the level editor reference: every panel, every control, what it writes.
+- **[Effects Lab](SiegeSmith-Effects-Lab)** — author DS1's SiegeFX spell/ambient effect scripts with a live preview on every keystroke and an engine-true filmstrip check.
 - **[Studio Guide](SiegeSmith-Studio-Guide)** — the main window: the Tank Explorer, every format viewer, GAS editing with live validation, mod projects, build-and-install.
 - **[Modder's Guide](SiegeSmith-Modders-Guide)** — working with the *original* game: reading shipped data, rebalancing, retexturing, and the folder-mod → build-tank → install loop.
 
@@ -25,14 +26,17 @@ Inside the app, **F1** shows the controls cheat sheet, every field has a tooltip
 - **Viewers for every major format**: `.raw` textures (mip navigation, PNG export), `.gas` (tree view, raw text, editing with live validation), `.skrit` (live parse/bind/compile diagnostics, extern catalogue, bytecode disassembly), `.asp` / `.sno` 3D models (software-rendered orbit/zoom/wireframe preview with real textures), `.prs` animations (**live skeletal playback** on the auto-resolved rig, with play/pause and a scrub slider), `.flm` cursor filmstrips, audio playback in-app, plus text/hex fallback for everything else.
 
 **Edit & package**
-- **GAS editing** with a live validator, so authoring mistakes surface before the engine ever sees them.
+- **GAS editing** with a live validator and **syntax colouring** (GAS, Skrit, and the SiegeFX effect DSL all render coloured in their editors), so authoring mistakes surface before the engine ever sees them.
+- **Effects Lab** — edit any of DS1's ~1,000 SiegeFX effect scripts (or write new ones) and watch them play live through the engine's own effect VM as you type, with verb-coverage diagnostics and a one-click filmstrip through the game's real particle renderer. Saved effects bundle into your maps and fire via `call_sfx_script`.
 - **Build Tank from Folder** — pack a mod folder into a proper tank with user priority.
 - **Mod projects** (`.ssproj`) — New/Open/Save, **Build & Install** straight into the game's Resources, and **Launch Dungeon Siege** for the edit → build → install → test loop from one window.
 
 **World Builder**
 - A full level editor over DS1's Continuous World model: terrain nodes join door-to-door (DS1 stores no world coordinates — positions derive from walking the door graph), and everything else — objects, actors, effects, lights, logic, dialogue, quests — anchors to those nodes.
 - One-click **Test terrain ▶** and **Play ▶** pack the region into a real `.dsmap` and launch the SiegeFX engine on it; **⟲ Sync game** repacks and restarts the running session after edits.
-- Feature highlights: paint-brush terrain, scatter brush, drag-drop placement, palette thumbnails and tag filters, multi-select with align/distribute, per-placement stat/loot/scale overrides, click-to-draw AI patrol routes, live fire/smoke particles, fog auditioning in the viewport, trigger/dialogue/quest graph views, analysis overlays, per-family visibility eyes, reusable prefabs, world diff, dependency reports, search-everywhere, full-coverage undo, autosave, and a validation checklist that names exactly what to fix.
+- Feature highlights: paint-brush terrain, scatter brush, drag-drop placement, palette thumbnails and tag filters, multi-select with align/distribute, per-placement stat/loot/scale overrides, click-to-draw AI patrol routes, live fire/smoke particles, fog auditioning in the viewport, trigger/dialogue/quest graph views, analysis overlays, per-family visibility eyes, reusable prefabs, world diff, dependency reports, search-everywhere, full-coverage undo, autosave, and a validation checklist that names exactly what to fix — with **clickable red rows** that jump to the offender.
+- **Stitch with your eyes open**: neighbouring regions ghost translucently into the viewport at their exact engine-derived position the moment a stitch lands, with door markers on both sides.
+- **Blender terrain**: import any glTF/OBJ geometry as a walkable siege node — pathfinding generated, doorways authored as named Empties in Blender — placeable next to shipped tiles immediately.
 
 ## Requirements
 

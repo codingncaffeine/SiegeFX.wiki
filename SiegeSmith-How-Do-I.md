@@ -45,9 +45,21 @@ One line per question, straight to the control. Deep detail lives in the **[Worl
 | …give an NPC dialogue? | Logic tab → **Add conversation** → add lines → **Bind to selected placed actor**. |
 | …start a quest from dialogue? | On the line, set **activate_quest** to your quest key (Map tab → Add quest defines it). |
 | …see all my logic wiring at once? | **Graph** tab — click any box to edit it; grey stubs = dangling references. |
-| …check nothing is broken? | Toolbar **Validate** — red rows name exactly what to fix. |
+| …check nothing is broken? | Toolbar **Validate** — red rows name exactly what to fix, and **clicking a red row jumps to the offender**. |
 | …play it? | **Play ▶**. After edits, **⟲ Sync game** restarts the running session in one click. |
 | …ship it? | The status bar names the packed `.dsmap` — that one file is your game. |
+
+## Spell & ambient effects — the Effects Lab
+
+| How do I… | Do this |
+|---|---|
+| …see how DS1 built a spell effect? | **World ▸ Open Effects Lab…** → pick `fireball` (or any of ~1,000 stock scripts) — it plays live. |
+| …make my own effect? | Effects Lab → **Copy to project** a stock script (or **New**) → edit; with **Auto-play** on, every keystroke replays it. |
+| …know if my effect will work in-game? | The diagnostics panel — the badge says **engine-covered** or flags exactly which verbs won't render. |
+| …see it exactly as the game renders it? | **Engine filmstrip → Render** — 9 frames through the game's real particle system. |
+| …test a projectile over distance? | Drag the **Target** slider (bronze cube = caster, red cube = target). |
+| …fire my effect in the world? | Save it, then a trigger action `call_sfx_script("my_effect")` — it ships inside your map. |
+| …replace a stock effect in my map? | **Copy to project** keeping the same name — your version overrides it in packed maps only. |
 
 ## Custom content
 
@@ -56,6 +68,9 @@ One line per question, straight to the control. Deep detail lives in the **[Worl
 | …use my own texture / model / music? | Custom tab → **Set assets folder** → Import texture / mesh / audio. |
 | …make my own weapon / armor / monster / NPC? | Custom tab → **Custom templates** creator — it appears in the palette immediately. |
 | …make my own terrain tile? | Custom tab → **Custom .sno tile** (flat or ramp, your texture, walkable). |
+| …build terrain in Blender? | Export glTF → Custom tab → **Import terrain mesh** — walkable, nav-built, in the Nodes palette immediately. |
+| …put doorways on my Blender terrain? | Add Empties named `door1`, `door2`… with **+Z aimed out of the room** before exporting (or tick fallback N/E/S/W sides). |
+| …see the neighbouring region while stitching? | It's automatic — **Ghost neighbours in viewport** (World tab) shows it translucent once a stitch lands; blue/violet cubes mark the free doors. |
 
 ## Modding the original game
 

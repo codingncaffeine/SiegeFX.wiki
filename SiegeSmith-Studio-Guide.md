@@ -28,8 +28,8 @@ Selecting any file opens the matching viewer in the workspace. The viewers use t
 | Format | What you get |
 |---|---|
 | **.raw** (texture) | Full image with **Prev/Next mip navigation** and **Export PNG…** — the round-trip partner of the World Builder's PNG→`.raw` importer. |
-| **.gas** (data language) | Three modes: **Tree** (structured blocks/attributes), **Raw** (the text), and **Edit** — editing runs a **live validator**, so syntax and structure errors surface as you type instead of as a silent in-game failure. |
-| **.skrit** (script) | **Source** and **Disassembly** views with live parse/bind/compile diagnostics and the extern catalogue (what the engine exposes to scripts); **Save as…** exports. |
+| **.gas** (data language) | Three modes: **Tree** (structured blocks/attributes), **Raw** (the text), and **Edit** — both text views are **syntax-coloured** (headers, attribute names, hex, comments), and editing runs a **live validator**, so syntax and structure errors surface as you type instead of as a silent in-game failure. |
+| **.skrit** (script) | **Source** (syntax-coloured) and **Disassembly** views with live parse/bind/compile diagnostics and the extern catalogue (what the engine exposes to scripts); **Save as…** exports. |
 | **.asp / .sno** (models) | Software-rendered orbit/zoom preview with the real textures resolved; **Textured / Wireframe** toggles and **Reset view**. SNO previews also step through surfaces. |
 | **.prs** (animation) | The structural readout (bones, key counts, note events) **plus live playback**: the paired `.asp` rig resolves automatically from the DS1 naming convention and the clip plays, with **Play/Pause** and a **scrub slider**. Clips with no matching skinned mesh say so and keep the readout. |
 | **.flm** (cursor filmstrip) | Frame strip + animated playback. |
