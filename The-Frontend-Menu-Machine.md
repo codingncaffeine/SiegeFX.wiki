@@ -2,7 +2,7 @@
 
 Dungeon Siege's main menu is not a 2D UI. It is a miniature 3D machine: nine skinned meshes sharing one coordinate space, posed and morphed by skeletal animation clips, textured from swap tables, and scored with its own machinery sound set. Screens are *poses* of the machine; navigating between screens *runs* it — gears turn, planks fold, a title drum rolls, a window door slides open.
 
-This page documents how the machine works, and — because it took a long stretch of blind iteration before we learned to measure instead of guess — how each piece was actually figured out. Everything here is reproducible from a retail install with the `siegefx` CLI; nothing comes from leaked source. If you are reimplementing another vintage engine's 3D menu, the *workflow* section at the bottom is the transferable part.
+This page documents how the machine works, and — because it took a long stretch of blind iteration before we learned to measure instead of guess — how each piece was actually figured out. It is written to a specific bar: **§8 (the build sheet) plus the timing and sound sections should be sufficient to reimplement the menu from scratch** against a retail install, without reading our code. Everything here is reproducible with the `siegefx` CLI; nothing comes from leaked source. If you are reimplementing another vintage engine's 3D menu, the *workflow* section at the bottom is the transferable part.
 
 ## 1. The parts
 
@@ -110,14 +110,102 @@ One implementation stumble is worth recording because it silenced the whole syst
 
 Two perennial coordinate traps: `.raw` stores rows bottom-up (mentally V-flip every atlas), and `.gas` `uvcoords` are bottom-up GL V while our icon path takes visual top-down V (`visual_v0 = 1 − gas_v1`).
 
-## 8. What's still open
+## 8. The build sheet
+
+Everything above explains the machine; this section is the recipe to rebuild it. A renderer that implements this table, the formulas, and the §5/§6 timing/sound rules reproduces the menu.
+
+**Frame skeleton (every frontend frame, in order):**
+
+1. Clear to opaque black — the chrome has transparent gaps (backdrop cell seams, pillar edges) that must not show the world behind.
+2. GL state: depth test **off** · blending `SrcAlpha, OneMinusSrcAlpha` · backface culling **on**, CCW front faces · scissor to a centered box of aspect ≈1.32 (height-constrained on widescreen) so out-of-frame authored geometry never bleeds into the letterbox bars.
+3. Draw the current state's rows from its table below, top to bottom (painter's order is the layering).
+4. Draw the 2D widget layer (engraved-label crops, list boxes, edit boxes) through the interface mapping.
+5. Hover/press feedback = redraw **only** the hovered widget's `art_mapping.gas` subsets with the `-up`/`-down` texture variants, on top.
+
+**Projection.** Reference box = backdrop bbox (X ±1.64, Y ±1.64). Letterbox the viewport to the box's aspect → target square side `T = min(vw, vh)`; scale `s = (T / 3.281) × 1.30`; then `screen = center + (mesh_x·s, −mesh_y·s)`. **Interface mapping** for 2D rects: letterbox the viewport to 4:3, `scale = letterbox / (800, 600)` per axis, `origin = center − (400, 300)·scale` — identity at 800×600, and *never* the overscanned box.
+
+**Clock.** One timer `t` restarts at every transition entry and keeps counting into the settled state. Every clip evaluates at `hold = clamp(t / clip_length)`. Transition states end (input unlocks) at their **panel** clip length; the 3.33s machinery clips finish as tails. Reverse transitions use the mirror clip (`sp2mm` for `mm2sp`, etc.) — every table below lists the settled pose; the transition into it is the same rows with the clock running.
+
+**Boot chain:** `IntroMicrosoft` → `IntroGaspowered` (each 0.8s fade-in + 1.5s hold + 0.8s fade-out, 3-panel 640×480 splashes from `intro_microsoft/gaspowered.gas`) → Bink stub 1.0s → `LogoDrop` (`logo-enter` 2.1667s, play `logo_flyin`) → hold 1.0s → `LogoExit` (`logo-exit` 0.5833s, play `logo_flyout`) → `MenuFlyIn` (§5 fly-in clips at native speeds, play `menu_enter`) → `MainMenu`. Esc anywhere in the chain jumps to `MenuFlyIn`, never past it.
+
+**Per-screen recipes** (subset indices are 0-based; "native" = 3.33s clip on the shared clock; shadows subsets are always either an under-pass or omitted — leftside/rightside 5, mainmenu 5, menubars 16, backbutton 10, loadmap 2):
+
+*Main Menu*
+
+| draw | clip @ hold | subsets |
+|---|---|---|
+| backdrop | bind | all |
+| left+right pillar shadows | `leftside_default` / `rightside_default` @0 | 5 |
+| leftside, then rightside | same @0 | 0–4 in authored order |
+| mainmenu | `mainmenu_sp2mm` @1 | 0–4 (drum bone-Z shows MAIN MENU) |
+| menubars | `menubars_sp2mm` @1 | 0–15 |
+| EXIT widget | backbutton bind pose, rect-mapped | 0,1,2,3,8 — hover swaps `3=exitback-up, 8=text-small-up` |
+| 2D | legal text 50,485–750,585 · credits glyph 16×16 anchored bottom-right | |
+
+*Single Player* (enter: play `menu_open`; leave to MainMenu: `menu_close`)
+
+| draw | clip @ hold | subsets |
+|---|---|---|
+| backdrop + pillars | as Main Menu | |
+| mainmenu | `mainmenu_mm2sp` @1 | 0,1,2 (drum → SINGLE PLAYER) |
+| menubars | `menubars_mm2sp` @1 | 0–5 settled; + 6,8,10,12,14 while in motion (labels ride the planks) |
+| backbutton pass 1 | `e2b` — or `pn2b` when arriving back from Load Game / the creator — @ native | 1,2 (the folded knobs) |
+| backbutton pass 2 | same | 0,4,8 (backing, BACK plate, label) |
+| widgets (`single_player.gas`) | start_new_game 280,241,518,290 → `show_character_selection` · load_game 280,318,518,367 → `load_single_player` · sp_back 360,568,439,597 → `back_to_main` | |
+
+*Load Game* (enter/leave: `menu_roll`)
+
+| draw | clip @ hold | subsets |
+|---|---|---|
+| shell | as Single Player, mainmenu `sp2lg` @1 (drum → LOAD GAME), menubars stays `mm2sp` @1 chrome-only | |
+| backbutton | `b2pn` @ native | 0–9 **minus 5, 9** (name plate would land across LOAD/DELETE), 10 off |
+| loadmap 3-pass | `loadmap_down` @1 | shadow 2 → poles 1 → body 0 |
+| 2D | save-name text 226,172,470,252 centered · listbox 275,262,518,483 (row height 13, ink 0x959290, selection alpha 0.5) · thumbnail 488,179–568,238 under a `b_gui_cmn_brd_01` box · LOAD 299,492,386,518 · DELETE 413,492,500,518 · PREVIOUS/NEXT bare hit rects 237,575,338,595 / 461,575,562,595 | |
+
+*Choose Hero — the creator* (enter/leave: `menu_roll`)
+
+| draw | clip @ hold | subsets |
+|---|---|---|
+| backdrop + left pillar | as above | |
+| rightside | `rightside_open` @ native (door slides, gears turn; stone + hero visible through the arch) | shadows 5 pre-pass, then 0–4 |
+| mainmenu | `mainmenu_sp2sng` @1 | 0,1,2 (drum → CHOOSE HERO) |
+| menubars | `menubars_sp-up` @1 (rows parked off-top; labels 12,14 ride during motion) | 0–5 |
+| backbutton | `b2pn` @ native | 0–9 minus 10 |
+| heromenu | `heromenu_begin` @1 | spinner column + engraved row labels (subset 14) |
+| 2D | six spinner rows: arrows at x 176–213 / 340–377, row centers y ≈ 214/265/315/365/413/463 · hero preview FBO blit into 408,73,649,494 · name edit 297,518,530,542 (font 12p copperplate-light, max 14 chars) · PREVIOUS/NEXT as Load Game | |
+
+*Choose Difficulty* (enter/leave: `menu_roll`)
+
+| draw | clip @ hold | subsets |
+|---|---|---|
+| shell | rightside `rightside_close` @ native (door closes again) | |
+| mainmenu | `mainmenu_sng2cd` @1 | 0,**3,4** (text-02 drum → DIFFICULTY) |
+| menubars | `menubars_lm2cd` @1 | 3,4,5 (the three rows) |
+| backbutton pass 1 / 2 | `pn2b` @ native | 1,2 then 0,4,8 (full BACK assembly) |
+| 2D | EASY/NORMAL/HARD engraved labels = UV row-crops of `text-menubars3.raw` with `-up/-down` hover variants | |
+
+*Multiplayer provider* (enter: `menu_open`; leave: `menu_close`)
+
+| draw | clip @ hold | subsets |
+|---|---|---|
+| shell | as Main Menu | |
+| mainmenu | `mainmenu_mm2mp` @1 | 0,3,4 settled (both text atlases ride mid-roll) |
+| menubars | `menubars_mm2mp` @1 | 0–5 (+ label flaps in motion) |
+| backbutton | `e2b` @ native, two-pass | 1,2 then 0,4,8 |
+| 2D | provider labels = `text-menubars2.raw` row-crops (ZoneMatch row drawn dimmed, not clickable) | |
+
+**Input rules.** Hit rects come from each screen's interface `.gas` through the interface mapping; input is active only in **settled** states (clicks during a morph are dropped); every button plays `big_button` on press; hover redraws only that widget's art_mapping subsets. The state machine advances on the `notify()` names listed in the gas files — the full name→transition table is in `frontend_lights.gas`'s header comment, which is the closest thing to engine documentation DS1 ships.
+
+To pull any referenced file yourself: `siegefx tank extract "<install>/Resources/Logic.dsres" "/ui/interfaces/frontend/single_player/single_player.gas" out.gas` — and the same for `art_mapping.gas`, `frontend_lights.gas`, or any mesh/clip/texture named on this page.
+
+## 9. What's still open
 
 - `mainmenu_up/down` + `menubars_alldown/allup` (0.67s) are almost certainly the chrome rolling away when a game launches — currently unused; the menu cuts to loading.
 - Esc inside submenus should probably act as Back (retail behavior unverified); today it is inert there.
 - The multiplayer map-chooser (`lm`/`dsm` tree, `loadmap` + `mainmenu_mp2dsm`) is unbuilt.
 - The main menu's EXIT is still drawn as a rect-mapped widget at a hand-tuned position rather than the chrome block at its authored spot (with `backbutton_flyin` on boot) — a fidelity/regression tradeoff not yet taken.
 
-## 9. How we actually figured this out (the transferable part)
+## 10. How we actually figured this out (the transferable part)
 
 The early period was expensive: guessing rects from screenshots, iterating UV crops, re-deriving per-button mechanics one visual bug at a time, and "fixing" correct data with masks. What replaced it is a measurement loop, and it is the reason the later screens (Load Game, Difficulty, Multiplayer) landed in single sessions:
 
