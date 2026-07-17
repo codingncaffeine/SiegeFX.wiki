@@ -16,6 +16,7 @@ This wiki is the project's developer journal. It exists for two reasons:
 - **[Building and Running](Building-and-Running)** — dev setup, where to point DS1 data, how to use `test-all.bat`.
 - **[Diagnostic CLI Tools](Diagnostic-CLI-Tools)** — the `siegefx` CLI: every subcommand explained, with notes for modders, expansion authors, and people building new games on DS file formats.
 - **[Auditing the Spell Catalog](Auditing-the-Spell-Catalog)** — the tool we built to make recreating DS1's ~70 spells in our engine tractable instead of a one-by-one grind. Includes a small piece of game-development history we surfaced in the process.
+- **[The Frontend Menu Machine](The-Frontend-Menu-Machine)** — DS1's main menu is a miniature 3D machine: nine skinned meshes, a title drum, folding label planks, morphing buttons, and its own gear-sound foley. How it works, how every placement/animation/sound was decoded from retail data, and the measurement workflow that replaced a long stretch of blind iteration.
 - **[Release Archive](Release-Archive)** — notes from the retired pre-reset milestone tags (`v0.7.0`–`v0.9.0`) and why versioning restarted at `0.0.1`.
 - **[Phase 20 and v1.0 Polish Plan](Phase-20-and-v1.0-Polish-Plan)** — historical planning page from the milestone era.
 
