@@ -2,7 +2,7 @@
 
 # SiegeSmith
 
-**SiegeSmith** is the modding studio that ships alongside the engine in this repository (`src/SiegeSmith`) — a Windows desktop IDE (WPF, .NET 11) built on the same parsers and writers that power SiegeFX itself. It covers the whole Dungeon Siege modding loop in one tool: browse the shipped data, understand it, edit it, build new worlds, package them, and play them — up to and including **building an entirely new game** on the DS1 formats.
+**SiegeSmith** is the modding studio that ships alongside the engine in this repository (`src/SiegeSmith`) — a Windows desktop IDE (WPF, .NET 10) built on the same parsers and writers that power SiegeFX itself. It covers the whole Dungeon Siege modding loop in one tool: browse the shipped data, understand it, edit it, build new worlds, package them, and play them — up to and including **building an entirely new game** on the DS1 formats.
 
 Because SiegeSmith shares SiegeFX's code for tanks, GAS, SNO/ASP meshes, RAW textures, PRS animation, and the Skrit VM, everything it shows you is exactly what the engine will load. There is no separate, subtly-different tooling parser — the World Builder's preview literally renders the same `nodes.gas` it saves, through the same region-layout code the engine uses.
 

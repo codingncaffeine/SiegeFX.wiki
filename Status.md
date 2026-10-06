@@ -1,16 +1,16 @@
 # Status
 
-**Current release: [`v0.0.1` — First Playable Alpha](https://github.com/codingncaffeine/SiegeFX/releases/tag/v0.0.1)** (prerelease, self-contained Windows x64 build).
+**Current release: [`v0.4.0`](https://github.com/codingncaffeine/SiegeFX/releases/tag/v0.4.0)** (prerelease, self-contained Windows x64 build). SiegeFX also builds and runs on Linux — see [Building and Running](Building-and-Running).
 
 **About the version reset:** earlier tags (`v0.7.0`–`v0.15.0`) tracked internal engine milestones and climbed far faster than the project's actual maturity. With the first *playable* build, versioning restarted at `0.0.1` and now tracks playability toward 1.0 = a complete Farmhouse → Castle Ehb campaign. The old milestone release notes are preserved on the [Release Archive](Release-Archive) page.
 
-**Alpha — not finished software.** The campaign's world mechanics are function-complete (a completability audit walks all 81 regions with zero unhandled interactive components), but this build exists to find out how far real players can actually get. Every claim below is backed by a headless `siegefx` audit — see [Receipts](Receipts).
+**Alpha — not finished software.** Since v0.4.0 the campaign can be played through to the final boss, and a completability audit walks all 81 regions with zero unhandled interactive components; the work now is making every part of it behave as the original does, measured on the [Parity](Parity) page. Every claim below is backed by a headless `siegefx` audit — see [Receipts](Receipts).
 
 ## Where it is now
 
-The Farmboy spawns in `fh_r1` off a double-clickable single-file `.exe` (Microsoft splash → GPG splash → animated logo → seven-button main menu → a scripted intro sequence → in-game). Click-to-move and click-to-attack route through the live nav mesh, including cross-region seams into basements, cellars, caves, and dungeons — and DS1's Sims-style **cutaway fade** now hides the structure above you when you descend. Equipped weapons render and animate on the hand bone; the HUD draws DS1 bitmap-font text with HP/MP bars, a rotating compass, and a quest tracker.
+The Farmboy spawns in `fh_r1` off a self-contained build, one `.exe` on Windows or one folder on Linux: Microsoft splash → GPG splash → animated logo → seven-button main menu → a scripted intro sequence → in-game. Click-to-move and click-to-attack route through the live nav mesh, including cross-region seams into basements, cellars, caves, and dungeons — and DS1's Sims-style **cutaway fade** now hides the structure above you when you descend. Equipped weapons render and animate on the hand bone; the HUD draws DS1 bitmap-font text with HP/MP bars, a rotating compass, and a quest tracker.
 
-You can **recruit companions** through their authored conversation, kit them out on a per-companion **character sheet** (paper doll + backpack), and send the party through **six DS1 formations** from the **Field Commands** panel; followers fight with their own gear and path anywhere the player can. Enemies come in **melee, ranged, and spellcasting** flavors, arrive from template-defined **spawners**, raise **pack alerts**, and walk authored **patrol routes**. Casts fire the **full authored spell universe** through DS1's own sfx-script VM. Vendors stock and trade from template data; quests journal and persist; barrels shatter into per-material debris and drop authored loot; `F5`/`F9` quicksave/quickload restore the world losslessly; 131 mp3 tracks stream with mood-driven battle-track flips.
+You can **recruit companions** through their authored conversation, kit them out on a per-companion **character sheet** (paper doll + backpack), and send the party through **six DS1 formations** from the **Field Commands** panel; followers fight with their own gear and path anywhere the player can. Enemies come in **melee, ranged, and spellcasting** flavors, arrive from template-defined **spawners**, raise **pack alerts**, and walk authored **patrol routes**. Casts fire the **full authored spell universe** through DS1's own sfx-script VM. Vendors stock and trade from template data; quests journal and persist; barrels shatter into per-material debris and drop authored loot; `F9`/`F11` quick save / quick load (the original's keys) restore the world losslessly; 131 mp3 tracks stream with mood-driven battle-track flips.
 
 ## What works
 
@@ -50,16 +50,17 @@ You can **recruit companions** through their authored conversation, kit them out
 | Character creator | Gender / head / face / hair / shirt / pants over a live 3D preview; round-trips through save |
 | XP / leveling | Per-damage XP + kill bonus, auto-grow STR/DEX/INT |
 | Audio + music | OpenAL Soft 3D positional cues; 131 mp3 tracks via NLayer with mood-driven `standard`↔`battle` flips (3s disengage), sample-continuous looping |
-| Save / load | F5/F9 quicksave; JSON schema, atomic write, schema-versioned |
+| Save / load | F9 / F11 quick save / load, as in the original; JSON schema, atomic write, schema-versioned |
+| Platforms | Windows and Linux (X11 and Wayland); CI builds and tests both on every push |
 
 ## What's queued
 
-- **The end-to-end campaign** — a full Farmhouse → Castle Ehb playthrough, now in the hands of alpha testers.
+- **Parity with the original** — closing the gaps the [Parity](Parity) page measures, checked side by side with the original running under Proton.
+- **The intro and credits movies** — Bink playback (the intro is a one-second fade today, and the Credits button does nothing yet).
 - **Interior lighting fidelity** — some dungeon interiors render darker than retail; a lighting pass is in progress.
 - **Stair pathing** — descending certain staircases can zigzag.
-- **Key rebinding** — the Hotkeys screen is read-only for now.
 - **Combat balance** — ongoing tuning as the caster / ranged / pack systems settle.
 
 ## What's deferred past v1.0
 
-Multiplayer, the *Legends of Aranna* expansion, mod loader, and launcher integration — out of scope until v1.0 ships.
+The multiplayer world and its rules, loading user mods, and SiegeSmith on Linux — after v1.0. Multiplayer sessions themselves (LAN, direct IP, and Epic Online Services) are already in. The *Legends of Aranna* expansion is out of scope.

@@ -4,10 +4,13 @@
 
 ```
 src/
-  SiegeFX.Core       class library — file format parsers, no UI
-  SiegeFX.Tools      unified `siegefx` CLI (tank info/list/extract, raw info/decode)
-  SiegeFX.Browser    WPF asset explorer (debug aid)
+  SiegeFX.Core       class library — file formats, gameplay rules, the parity audits; no UI
+  SiegeFX.Audio      OpenAL Soft audio engine and streaming music
   SiegeFX.Runtime    game / engine host (Silk.NET window + GL + input + loop)
+  SiegeFX.Tools      unified `siegefx` CLI: format tools and the headless audits
+  SiegeFX.Net.Eos    Epic Online Services multiplayer (needs Epic's SDK; not in the solution)
+  SiegeSmith         modding studio and world builder (WPF, Windows)
+tests/SiegeFX.Tests  data-free unit tests
 ```
 
 `Core` has zero rendering or platform dependencies and is intentionally MIT-clean. Everything else can import it; nothing in `Core` imports back.
@@ -29,13 +32,14 @@ src/
 | Save / load | `Core/Save` | JSON via `System.Text.Json`, atomic temp+replace, schema versioned |
 | Renderer | `Runtime/Render` | Silk.NET 2.23 OpenGL, VAO/VBO, custom shaders |
 | HUD / UI | `Runtime/Render` (`TextRenderer`, `BarRenderer`, `InventoryPanel`, `MenuButton`) | Bitmap-font glyph atlas, screen-down ortho |
-| Audio | `Runtime/Audio/AudioEngine` | OpenAL Soft via Silk.NET, 3D positional, graceful-fail |
+| Audio | `SiegeFX.Audio` (`AudioEngine`, `MusicPlayer`, `WavLoader`) | OpenAL Soft via Silk.NET, 3D positional, graceful-fail; a system OpenAL wins on Linux, the bundled one is the fallback |
 | SFX VM (sfx_script) | `Core/Sfx/SfxScriptStore`, `Core/Sfx/SfxRuntime` | Compiles DS1 `[effect_script*]` blocks to an IR and ticks them headlessly; same VM drives the live renderer and the `siegefx sfx run` audit |
+| Parity audits | `Core/Parity` (`CommandCatalog`, `EngineVocabulary`), `Tools/ParityLedger` | The dispatcher and the audit share one command catalog; the ledger reads the names compiled into the engine — see [Parity](Parity) |
 | Particle backend | `Runtime/Render/ParticleSystem` (impl of `Core/Sfx/IParticleSink`) | GL-billboard system; primitives: Fire / Smoke / Steam / Spark / Lightning / Projectile / Cylinder / Sray / Fireb / Glow halo |
 
 ## Cross-cutting design choices
 
-**No platform-specific code in `Core`.** The Browser (WPF) and Runtime (Silk.NET window) own their own platform glue. `Core` runs anywhere .NET 11 runs.
+**No platform-specific code in `Core`.** SiegeSmith (WPF) and the Runtime (Silk.NET window) own their own platform glue. `Core` runs anywhere .NET 10 runs; the engine builds for Windows and Linux, and only its Windows build carries the video recorder.
 
 **One source of truth for actor position.** `NavFollower.Position` is private-set; external mutation goes through `Teleport`. Save load uses this. Avoids desync with the path-trace state.
 

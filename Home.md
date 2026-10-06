@@ -1,6 +1,6 @@
 # SiegeFX Wiki
 
-SiegeFX is an open-source reimplementation of **Dungeon Siege** (Gas Powered Games, 2002), written in C# / .NET 11. It loads the original game's data files and runs them on a modern engine — no copyrighted assets are redistributed, you bring your own DS1 install.
+SiegeFX is an open-source reimplementation of **Dungeon Siege** (Gas Powered Games, 2002), written in C# / .NET 10 for Windows and Linux. It loads the original game's data files and runs them on a modern engine — no copyrighted assets are redistributed, you bring your own DS1 install.
 
 This wiki is the project's developer journal. It exists for two reasons:
 
@@ -10,10 +10,11 @@ This wiki is the project's developer journal. It exists for two reasons:
 ## Pages
 
 - **[Status](Status)** — current release, what works, what's queued.
+- **[Parity](Parity)** — the measurement: how much of what the original ships the engine handles, section by section, and every gap.
 - **[SiegeSmith](SiegeSmith)** — the modding studio and world builder that ships in this repository alongside the engine. Its manual: **[How do I…?](SiegeSmith-How-Do-I)** (quick answers), **[Making a Game from Scratch](SiegeSmith-Making-a-Game)** (empty viewport → distributable map), the **[World Builder Guide](SiegeSmith-World-Builder-Guide)**, **[Effects Lab](SiegeSmith-Effects-Lab)** and **[Studio Guide](SiegeSmith-Studio-Guide)** (full references), and the **[Modder's Guide](SiegeSmith-Modders-Guide)** (editing the original game).
 - **[Engine Quirks and Stumbles](Engine-Quirks-and-Stumbles)** — the running list of DS1 / .NET / engine gotchas we've hit and how we resolved them. Read this *before* you start touching a new subsystem.
 - **[Architecture](Architecture)** — solution layout, the projects, where each subsystem lives.
-- **[Building and Running](Building-and-Running)** — dev setup, where to point DS1 data, how to use `test-all.bat`.
+- **[Building and Running](Building-and-Running)** — build and run on Windows and Linux, where to point DS1 data, release builds, the test menus.
 - **[Diagnostic CLI Tools](Diagnostic-CLI-Tools)** — the `siegefx` CLI: every subcommand explained, with notes for modders, expansion authors, and people building new games on DS file formats.
 - **[Auditing the Spell Catalog](Auditing-the-Spell-Catalog)** — the tool we built to make recreating DS1's ~70 spells in our engine tractable instead of a one-by-one grind. Includes a small piece of game-development history we surfaced in the process.
 - **[The Frontend Menu Machine](The-Frontend-Menu-Machine)** — DS1's main menu is a miniature 3D machine: nine skinned meshes, a title drum, folding label planks, morphing buttons, and its own gear-sound foley. How it works, how every placement/animation/sound was decoded from retail data, and the measurement workflow that replaced a long stretch of blind iteration.

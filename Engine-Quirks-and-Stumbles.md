@@ -517,7 +517,7 @@ These aren't engine quirks at all — they're operating disciplines that emerged
 
 **Why.** `test-all.bat` is the project's smoke-test menu. If a phase isn't in there, the next session has to remember to test it manually. They won't.
 
-**Fix.** Every phase ends with a new `T##` entry in `test-all.bat` — either an automated `--selftest-*` flag or a human-walkthrough script for visual phases. Memory: `feedback_siegefx_test_bat`.
+**Fix.** Every phase ends with a new `T##` entry in `test-all.bat` — either an automated `--selftest-*` flag or a human-walkthrough script for visual phases — and `tools/test-menu.sh` regenerates `test-all.sh` from it (CI fails when the two disagree). Memory: `feedback_siegefx_test_bat`.
 
 ---
 

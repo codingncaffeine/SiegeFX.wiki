@@ -4,7 +4,7 @@ SiegeFX ships with a single CLI binary, `siegefx`, that's grown into a fairly se
 
 This page explains what each tool does, why it exists, and what its output looks like. It's intentionally long — every command on this page was written to answer a specific real-world question while building SiegeFX, and that context tells you when to reach for which tool.
 
-> **Run it.** `dotnet src/SiegeFX.Tools/bin/Release/net11.0/siegefx.dll <command> ...`. The repo's `test-all.bat` driver stitches dozens of these together as a regression harness — read it for canonical examples.
+> **Run it.** `src/SiegeFX.Tools/bin/Release/net10.0/siegefx <command> ...` (`siegefx.exe` on Windows). The repo's `test-all.bat` / `test-all.sh` driver stitches dozens of these together as a regression harness — read it for canonical examples.
 >
 > **Path note (MSYS / Git Bash):** prefix the command with `MSYS_NO_PATHCONV=1` (or `MSYS2_ARG_CONV_EXCL='*'`) when you pass region paths beginning with `/world/...`. Without it, MSYS rewrites the slash and the tool reports "0 actors / 0 placements" because the lookup goes against `/C:/Program Files/Git/world/...`.
 

@@ -4,6 +4,12 @@ The clean-room rule: **every claim here is backed by a headless `siegefx` audit 
 
 **Headline —** 81 regions / 50,680 props / 7,252 NPCs / 2,829 pcontent entries / 16,275 SNO tiles / 2,086 trigger rows / 1,962 PRS animations / a 231-template spell universe, every one loaded from the shipped data.
 
+## The gate
+
+`tools/receipts.sh` runs before every push (on Linux), against your own install, and passes only when every step does: the solution builds with warnings as errors; the data-free unit tests pass; `test-all.sh` is what `test-all.bat` generates; the engine's save, dialogue and multiplayer self-tests pass; the [parity ledger](Parity) handles no fewer items in any section than its committed baseline; and every spell's cast effect, run through the effect VM with a fixed seed, reproduces its committed trace in `goldens/sfx-timelines` byte for byte. CI repeats the build and the unit tests on Linux and Windows for every push and pull request, and builds the release artifacts and launches the Linux one.
+
+The same audits agree across systems: the 248 effect traces generated on Windows come out byte for byte on Linux, and the chase-sim audit (1,122 pathfinder-verified walks) gives the same 49 failures on both.
+
 ## World & assets
 
 - **81 regions** — all shipped DS1 regions load through the cross-boundary streamer
