@@ -1,6 +1,6 @@
 # Status
 
-**Current release: [`v0.4.0`](https://github.com/codingncaffeine/SiegeFX/releases/tag/v0.4.0)** (prerelease, self-contained Windows x64 build). SiegeFX also builds and runs on Linux — see [Building and Running](Building-and-Running).
+**Current release: [`v0.5.0`](https://github.com/codingncaffeine/SiegeFX/releases/tag/v0.5.0)** (prerelease): self-contained builds for Windows x64 and Linux x64, and the AUR package `siegefx-bin` on Arch. See [Building and Running](Building-and-Running) for running from source.
 
 **About the version reset:** earlier tags (`v0.7.0`–`v0.15.0`) tracked internal engine milestones and climbed far faster than the project's actual maturity. With the first *playable* build, versioning restarted at `0.0.1` and now tracks playability toward 1.0 = a complete Farmhouse → Castle Ehb campaign. The old milestone release notes are preserved on the [Release Archive](Release-Archive) page.
 
