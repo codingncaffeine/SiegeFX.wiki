@@ -32,7 +32,7 @@ The direct UDP transport has a small connection layer of its own: HELLO / WELCOM
 
 A joiner that loses its connection before the host has answered keeps asking (the join request repeats every second; over Epic, a connection that is not up after 20 s is dialed again). Every join request carries the protocol version, and a host refuses a different one with a message that both players need the same SiegeFX build.
 
-Co-op has no character creator: the hero is dressed as the last one made for a single-player game. Each machine sends the others its **character card** (appearance, name, class, stats, skill levels, the weapon and shield in hand, and the fighting stance), so every player is drawn the way its owner built it, holding the same gear and swinging with the animations rigged for it.
+Co-op has no character creator. A player's first co-op hero is dressed as the last one made for a single-player game; after that, every co-op game the player hosts or joins starts with their saved co-op character (see [Saving](#saving)). Each machine sends the others its **character card** (appearance, name, class, stats, skill levels, the weapon and shield in hand, and the fighting stance), so every player is drawn the way its owner built it, holding the same gear and swinging with the animations rigged for it.
 
 ## Who decides what
 
@@ -54,8 +54,29 @@ The host runs the world. Each player's machine owns that player. This is the fri
 
 - **The leash.** If the host's camera can't see a player (judged a fifth of the screen past its edge), that player can't walk further away and is walked back toward the host, with "Too far from the host" on screen. It is off while a cutscene points the camera elsewhere.
 - **Death is never permanent.** The multiplayer death dialog offers **Resume** (close the dialog and stay where you fell; Esc brings the choices back), **Respawn as Ghost** and **Exit Game**. A ghost walks but can't fight, take things or be targeted, and is drawn pale and see-through on every machine. It lives again after a minute or at a **Resurrection Shrine**; those shrines exist only in multiplayer games and are registered when one starts. Items are kept on death.
-- **Saving.** There are no manual saves or loads in a multiplayer game. The host's world saves itself every 5 minutes and when it closes, into `multiplayer_autosave.save` in the save folder, never touching the single-player autosave.
 - **Chat** shows each line with the player's name, on every machine and in the session log (`[chat] Name: text`).
+
+### Saving
+
+There are no manual saves or loads in a multiplayer game; everything saves itself. This follows the original, whose manual says: "If you or the host exits, character's attributes, skills, and Inventory items are saved."
+
+| What | Where | When |
+|---|---|---|
+| **Your co-op character** (every player, host included): level, skills, attributes, pack, worn gear, gold, spells, name and look; not the journal or anything of the world | your own machine, `Multiplayer/character.save` in the save folder (the previous one kept as `character.save.bak`) | checked every 30 s and written when it changed; at checkpoints; on close; when the game ends |
+| **The world** | the host's machine, `multiplayer_autosave.save` in the save folder (never the single-player autosave) | every 5 minutes ("Auto-saving..."); at checkpoints; on close |
+
+Every co-op game you host or join starts with your saved character, so a joiner whose host quits keeps everything and brings it to the next game, with that host or another. Nothing is written until the saved character is on the player, so a load that fails can't overwrite it; a file that won't load is set aside under another name.
+
+Closing the window, **EXIT GAME**, and on Linux and macOS a logout, a shutdown or Ctrl+C in the terminal all close the game the normal way, so the saves on close run.
+
+### When the host leaves
+
+The game ends for everyone, as in the original ("If the host exits, the game ends"). It had no host migration and neither does SiegeFX: the world lives only on the host's machine.
+
+- The host's exit question says so: **END THE GAME FOR EVERYONE?**
+- On leaving, the host saves the world and tells every joiner the game is over. Each joiner saves its character and sees **THE HOST HAS ENDED THE GAME. YOUR CHARACTER IS SAVED.**; **OK** goes back to the main menu.
+- If the host disappears without a word (a crash, a lost connection), a joiner saves its character after 5 seconds of silence and ends the game after 30 (**THE HOST STOPPED ANSWERING.**). A hitch or a region load on the host lasts far less.
+- The host can host again later; the joiners join again with their characters.
 
 ## How the world reaches the joiners
 
@@ -116,6 +137,7 @@ Each joiner sends `ClientState` 15 times a second on the lossy lane: a sequence 
 | 28 | ActorSpawn | host → joiners | reliable |
 | 29 | Roster | host → all | reliable |
 | 30 | Snapshot (world update) | host → one joiner | lossy |
+| 31 | GameEnd (the host is leaving; the game is over) | host → all | reliable |
 
 Ids 12 and 16 (the per-frame StateDelta and PlayerDelta before v8) are retired and not reused.
 
@@ -140,13 +162,13 @@ In the real game the game's own data was about 85 of those 222 kbit/s (about 12 
 
 ## Testing and diagnostics
 
-**Logs.** The session log (Linux `~/.local/share/SiegeFX/logs`, Windows `%LOCALAPPDATA%\SiegeFX\logs`) has every connection event on a `[net]` line, and every 10 s a stats line with the bytes sent and received per player and per message type and the current update number. `SIEGEFX_EOS_LOG=verbose` adds Epic's own peer-to-peer log.
+**Logs.** The session log (Linux `~/.local/share/SiegeFX/logs`, Windows `%LOCALAPPDATA%\SiegeFX\logs`) has every connection event on a `[net]` line, and every 10 s a stats line with the bytes sent and received per player and per message type and the current update number. Saving shows as `mp: co-op character restored`/`saved (why)` and `mp: the game saved itself (why)`, and a game that ends as `in-region: the game is over (why)`. `SIEGEFX_EOS_LOG=verbose` adds Epic's own peer-to-peer log.
 
 **Self-tests** (no window):
 
 | Command | What it checks |
 |---|---|
-| `SiegeFX --selftest-net` | the protocol over an in-process loopback: joining, the version check, the roster and READY, world updates (interest, changes only, packing, recovery from 10 % loss), the 8-player load with limits, the readers under random input, encryption. Runs in CI. |
+| `SiegeFX --selftest-net` | the protocol over an in-process loopback: joining, the version check, the roster and READY, world updates (interest, changes only, packing, recovery from 10 % loss), the host ending the game and a joiner noticing a silent host, the 8-player load with limits, the readers under random input, encryption. Runs in CI. |
 | `SiegeFX --selftest-eos` | internet play end to end: sign-in, lobby create/find/leave, and (on Linux) a second copy that joins over Epic, readies up and follows START. Needs the network and credentials. |
 | `SiegeFX --selftest-mp-load [players=8] [actors=360] [moving=360] [seconds=300] [link=kbit=1000;loss=2;delay=100] [max-kbit=…] [max-error-cm=…]` | a host and up to seven joiners in one process on a simulated clock: upload, update age, and how far each joiner's view is from the host's. Five simulated minutes take about a second. |
 | `SiegeFX --selftest-mp-peer <host id> <eos_config.txt> <seconds> <n>` | a headless joiner for load runs against a real host over Epic |
@@ -171,5 +193,6 @@ dotnet build src/SiegeFX.Net.Eos -c Release -p:EosSdkRoot="$PWD/../EOS/SDK" -p:E
 - A game hosted on the Internet screen takes joiners through Epic only, not by IP address.
 - After a crash, rejoining can take up to about a minute: Epic keeps the old connection open for about 45 s.
 - A multiplayer game starts in the first region; hosting from a saved game is not supported yet.
+- One co-op character per player profile: there is no character choice yet, and single-player heroes can't be brought in. Companions hired in a co-op game are not kept with the character.
 - Items are kept on death (the original offered the host an option to drop them).
 - There is no congestion control: on an uplink too slow for everything near every joiner, updates stay about half a second old instead of falling further behind.
