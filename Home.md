@@ -11,6 +11,7 @@ This wiki is the project's developer journal. It exists for two reasons:
 
 - **[Status](Status)** — current release, what works, what's queued.
 - **[Parity](Parity)** — the measurement: how much of what the original ships the engine handles, section by section, and every gap.
+- **[Multiplayer](Multiplayer)** — co-op for up to 8 players: internet play on Epic's backend (no accounts, no IP addresses to share), the LAN and direct IP; how a game starts, who decides what, how the world reaches every machine, what it costs on the wire, and how to test it.
 - **[SiegeSmith](SiegeSmith)** — the modding studio and world builder that ships in this repository alongside the engine. Its manual: **[How do I…?](SiegeSmith-How-Do-I)** (quick answers), **[Making a Game from Scratch](SiegeSmith-Making-a-Game)** (empty viewport → distributable map), the **[World Builder Guide](SiegeSmith-World-Builder-Guide)**, **[Effects Lab](SiegeSmith-Effects-Lab)** and **[Studio Guide](SiegeSmith-Studio-Guide)** (full references), and the **[Modder's Guide](SiegeSmith-Modders-Guide)** (editing the original game).
 - **[Engine Quirks and Stumbles](Engine-Quirks-and-Stumbles)** — the running list of DS1 / .NET / engine gotchas we've hit and how we resolved them. Read this *before* you start touching a new subsystem.
 - **[Architecture](Architecture)** — solution layout, the projects, where each subsystem lives.
