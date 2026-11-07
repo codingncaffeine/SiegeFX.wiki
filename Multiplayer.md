@@ -26,13 +26,23 @@ The direct UDP transport has a small connection layer of its own: HELLO / WELCOM
 ## From the menu into the game
 
 1. **Multiplayer → Internet or Network.** Type a player name. **HOST GAME** starts a game; on the other machines it shows in the list, and **CONNECT** (**JOIN GAME** on the Network screen) joins it.
-2. **The staging area.** Everyone sees the same roster: the host keeps it (host first, always ready) and sends it to every machine. Players chat and click **READY**; a mark is sent again until the host's roster shows it, so a dropped packet can't leave the host showing the old one. **START GAME** waits until everyone is ready.
+2. **The staging area**, drawn from the original's own interface files and art. Everyone sees the same player list: the host keeps it (host first, always ready) and sends it to every machine, and its **Character** column shows the character each player picked. Players chat in the chat window and tick **I'm Ready to Begin**; a mark is sent again until the host's list shows it, so a dropped packet can't leave the host showing the old one. **Start Game** waits until everyone is ready.
 3. **START.** The host sends the region and difficulty to everyone. Each game then restarts itself straight into the region, carrying its multiplayer role (host or joiner), the host's address and the player's name, and the joiners connect and join again there.
-4. **Join in progress, always.** The host's game stays in the list, marked "(in progress)". Anyone who joins it from the menus is sent straight into the region and placed beside the host. A player who left can come back the same way.
+4. **Join in progress, always.** The host's game stays in the list, marked "(in progress)". Anyone who joins it from the menus lands in the staging area with the game marked as under way, picks a character, and clicks **Enter Game** (the original's join-in-progress step); they are placed beside the host. A player who left can come back the same way.
 
 A joiner that loses its connection before the host has answered keeps asking (the join request repeats every second; over Epic, a connection that is not up after 20 s is dialed again). Every join request carries the protocol version, and a host refuses a different one with a message that both players need the same SiegeFX build.
 
-Co-op has no character creator. A player's first co-op hero is dressed as the last one made for a single-player game; after that, every co-op game the player hosts or joins starts with their saved co-op character (see [Saving](#saving)). Each machine sends the others its **character card** (appearance, name, class, stats, skill levels, the weapon and shield in hand, and the fighting stance), so every player is drawn the way its owner built it, holding the same gear and swinging with the animations rigged for it.
+### Characters
+
+Every player picks a co-op character before playing, as in the original. Your own row's **Character** cell opens **Select Character**: your co-op characters with portrait, class and the four skill levels. From there:
+
+- **Create New Character...** asks for a hero name and the look (Character, Head, Skin, Hair, Shirt, Pants, with the hero turning in a preview); the new hero starts with the starting kit.
+- **Import Character...** picks a single-player saved game from a drop-down and copies its hero (level, skills, pack, gear, gold, spells, look) into a new co-op character. The single-player game is not touched, and importing the same hero twice makes two characters, never overwrites one.
+- **Delete Character** asks first.
+
+**I'm Ready to Begin**, **Start Game** and **Enter Game** need a chosen character ("You must select a character before you can start the game."). The choice is remembered, so next time it is already picked. In the game, each player is the character they chose; its progress is saved on their own machine (see [Saving](#saving)).
+
+Each machine sends the others its **character card** (appearance, name, class, stats, skill levels, the weapon and shield in hand, and the fighting stance), so every player is drawn the way its owner built it, holding the same gear and swinging with the animations rigged for it.
 
 ## Who decides what
 
@@ -62,10 +72,10 @@ There are no manual saves or loads in a multiplayer game; everything saves itsel
 
 | What | Where | When |
 |---|---|---|
-| **Your co-op character** (every player, host included): level, skills, attributes, pack, worn gear, gold, spells, name and look; not the journal or anything of the world | your own machine, `Multiplayer/character.save` in the save folder (the previous one kept as `character.save.bak`) | checked every 30 s and written when it changed; at checkpoints; on close; when the game ends |
+| **Your co-op characters** (every player, host included): level, skills, attributes, pack, worn gear, gold, spells, name and look; not the journal or anything of the world | your own machine, one file each in the save folder's `Multiplayer` folder, named after the hero (the previous version kept as `.bak`; `selected.txt` names the one picked last) | the one being played: checked every 30 s and written when it changed; at checkpoints; on close; when the game ends |
 | **The world** | the host's machine, `multiplayer_autosave.save` in the save folder (never the single-player autosave) | every 5 minutes ("Auto-saving..."); at checkpoints; on close |
 
-Every co-op game you host or join starts with your saved character, so a joiner whose host quits keeps everything and brings it to the next game, with that host or another. Nothing is written until the saved character is on the player, so a load that fails can't overwrite it; a file that won't load is set aside under another name.
+Every co-op game you host or join starts with the character you chose, so a joiner whose host quits keeps everything and brings it to the next game, with that host or another. Nothing is written until the saved character is on the player, so a load that fails can't overwrite it; a file that won't load is set aside under another name.
 
 Closing the window, **EXIT GAME**, and on Linux and macOS a logout, a shutdown or Ctrl+C in the terminal all close the game the normal way, so the saves on close run.
 
@@ -193,6 +203,7 @@ dotnet build src/SiegeFX.Net.Eos -c Release -p:EosSdkRoot="$PWD/../EOS/SDK" -p:E
 - A game hosted on the Internet screen takes joiners through Epic only, not by IP address.
 - After a crash, rejoining can take up to about a minute: Epic keeps the old connection open for about 45 s.
 - A multiplayer game starts in the first region; hosting from a saved game is not supported yet.
-- One co-op character per player profile: there is no character choice yet, and single-player heroes can't be brought in. Companions hired in a co-op game are not kept with the character.
+- Companions hired in a co-op game are not kept with the character.
+- The original's Team and Start Location choices, Map Settings and Game Settings (teams, player-vs-player, drop on death, new characters only) are not there yet: co-op starts at the farm with everyone on one side.
 - Items are kept on death (the original offered the host an option to drop them).
 - There is no congestion control: on an uplink too slow for everything near every joiner, updates stay about half a second old instead of falling further behind.
