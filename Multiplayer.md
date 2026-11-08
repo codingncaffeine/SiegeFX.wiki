@@ -17,7 +17,9 @@ The LAN and direct-IP paths need no outside service at all, and they stay as the
 |---|---|---|
 | **Internet** | Epic's lobby search (the list refreshes every 2.5 s) | EOS peer-to-peer, relayed when a direct connection fails |
 | **Internet**, an IP address typed in the host box | none: you know the address | UDP to port 47778 (the host forwards it) |
-| **Network** (LAN) | a broadcast beacon on UDP 47777, once a second | UDP to port 47778 |
+| **Network** (LAN) | a broadcast beacon on UDP 47777, once a second (also sent to this computer's own loopback, so a second copy on the same computer sees it through a firewall that drops broadcasts) | UDP to port 47778 |
+
+The Network list has the original's **Game / Players / Ping** columns. The ping is measured by the list itself: it sends a short ping to the socket the beacon came from and the host answers it. A game with a password says so in both lists.
 
 Internet play comes with the official builds, which bundle Epic's SDK library and the game's EOS client credentials. A build from source has no EOS module (the SDK is not in the repository) and plays on the LAN and by direct IP; see [Building with EOS](#building-with-eos).
 
@@ -25,18 +27,40 @@ The direct UDP transport has a small connection layer of its own: HELLO / WELCOM
 
 ## From the menu into the game
 
-1. **Multiplayer → Internet or Network.** Type a player name. **HOST GAME** starts a game; on the other machines it shows in the list, and **CONNECT** (**JOIN GAME** on the Network screen) joins it.
-2. **The staging area**, drawn from the original's own interface files and art. Everyone sees the same player list: the host keeps it (host first, always ready) and sends it to every machine, and its **Character** column shows the character each player picked. Players chat in the chat window and tick **I'm Ready to Begin**; a mark is sent again until the host's list shows it, so a dropped packet can't leave the host showing the old one. **Start Game** waits until everyone is ready.
-3. **START.** The host sends the region and difficulty to everyone. Each game then restarts itself straight into the region, carrying its multiplayer role (host or joiner), the host's address and the player's name, and the joiners connect and join again there.
-4. **Join in progress, always.** The host's game stays in the list, marked "(in progress)". Anyone who joins it from the menus lands in the staging area with the game marked as under way, picks a character, and clicks **Enter Game** (the original's join-in-progress step); they are placed beside the host. A player who left can come back the same way.
+1. **Multiplayer → Internet or Network.** Both screens are drawn from the original's interface files and art. Type a player name. **Host Game** opens the original's HOST GAME box: a game name and, if you want one, a password. The game shows in the other machines' lists, and **Connect** (**Join Game** on the Network screen) joins it; a game with a password asks for it first (**Enter Password**), and a join the host turns away for a wrong password asks again.
+2. **The staging area**, drawn from the original's own interface files and art. Everyone sees the same player list: the host keeps it (host first, always ready) and sends it to every machine; its **Team** column shows each player's team sign (when team play is on, click your own to pick one of the original's sixteen), **Start Location** where the party starts, and **Character** the character each player picked. The host sets the rules with **Map Settings** and **Game Settings** (see [Game settings](#game-settings)); every change is announced in the chat in the original's own words and listed in the **Settings Summary**. Players chat in the chat window and tick **I'm Ready to Begin**; a mark is sent again until the host's list shows it, so a dropped packet can't leave the host showing the old one. **Start Game** waits until everyone is ready.
+3. **START.** The host sends the start location's region and the difficulty to everyone. Each game then restarts itself straight into that region, carrying its multiplayer role (host or joiner), the host's address, the player's name, the rules, the password and the player's team, and the joiners connect and join again there. The host lets everyone who was in the staging area back in even when it does not allow joining in progress.
+4. **Join in progress** (a Game Settings choice, on by default). The host's game stays in the list, marked "(in progress)". Anyone who joins it from the menus lands in the staging area with the game marked as under way, picks a character, and clicks **Enter Game** (the original's join-in-progress step); they are placed beside the host. A player who left can come back the same way.
 
 A joiner that loses its connection before the host has answered keeps asking (the join request repeats every second; over Epic, a connection that is not up after 20 s is dialed again). Every join request carries the protocol version, and a host refuses a different one with a message that both players need the same SiegeFX build.
+
+### Game settings
+
+The host's rules, from the original's Game Settings and Map Settings screens. They travel to every machine and are re-sent every two seconds (with the game clock), and the host enforces them:
+
+| Setting | Choices | What it does |
+|---|---|---|
+| Map / World Difficulty | Kingdom of Ehb / Regular | the map's own worlds (main.gas); the multiplayer map comes later |
+| Start Location | the map's start locations (start_positions.gas, designers' ones left out) | when the host allows choosing them, the host picks where the **party** starts (co-op keeps everyone in the host's region, so the original's per-player choice is the host's); a location's required level (Stonebridge 3, Glacern 7, ... Castle Dungeon 46) must be met by every character before it may ready |
+| Player Limit | 2–8 players | the host turns away the next player ("The game is full.") and cannot drop it below the players already in |
+| Difficulty | Easy, Normal, Hard | the game's difficulty |
+| Time Limit | None, 15 minutes … 5 hours (multiplayer.gas) | "Time Remaining:" in the top right; when it runs out the host ends the game for everyone and each character is saved |
+| Drop on Death | Nothing, Equipped Items, Inventory, All | what a player who dies leaves where they fell (gold stays); recover it before leaving to keep it |
+| Enable Team Play | | team signs, team chat (Shift+Enter: "You tell your team: …"), and the manual's label colors: teammates green, other teams blue (red with player vs. player), a sign over every head |
+| Enable Player vs. Player | | other players (not teammates) can be attacked with weapons, arrows and single-target spells; the struck player's machine takes the hit |
+| Allow players to choose start locations | | see Start Location |
+| Restrict Players to New Characters | | only a character not played yet can be chosen; importing is off |
+| Allow players to pause the game | | a pause (Space or the pause button) pauses every machine: "Name paused the game" |
+| Allow players to join game in progress | on by default | off: a player who was not in the staging area at the start is turned away and the game is not listed |
+| Change Game Password... | | sets or clears the password (the password never leaves the host's machine; the list only shows that there is one) |
+
+The host's last choices are kept for the next game (`mp_host_settings.txt` in the save folder).
 
 ### Characters
 
 Every player picks a co-op character before playing, as in the original. Your own row's **Character** cell opens **Select Character**: your co-op characters with portrait, class and the four skill levels. From there:
 
-- **Create New Character...** asks for a hero name and the look (Character, Head, Skin, Hair, Shirt, Pants, with the hero turning in a preview); the new hero starts with the starting kit.
+- **Create New Character...** asks for a hero name and the look, with the hero turning in a preview. **Character** steps through the original's four multiplayer characters: farm boy, farm girl, dwarf and skeleton. Head, Skin, Hair, Shirt and Pants choose the farm heroes' look; for the dwarf and the skeleton they are greyed out and the hero wears its own. The new hero starts with its template's starting kit and class.
 - **Import Character...** picks a single-player saved game from a drop-down and copies its hero (level, skills, pack, gear, gold, spells, look) into a new co-op character. The single-player game is not touched, and importing the same hero twice makes two characters, never overwrites one.
 - **Delete Character** asks first.
 
@@ -63,7 +87,8 @@ The host runs the world. Each player's machine owns that player. This is the fri
 ## In the game
 
 - **The leash.** If the host's camera can't see a player (judged a fifth of the screen past its edge), that player can't walk further away and is walked back toward the host, with "Too far from the host" on screen. It is off while a cutscene points the camera elsewhere.
-- **Death is never permanent.** The multiplayer death dialog offers **Resume** (close the dialog and stay where you fell; Esc brings the choices back), **Respawn as Ghost** and **Exit Game**. A ghost walks but can't fight, take things or be targeted, and is drawn pale and see-through on every machine. It lives again after a minute or at a **Resurrection Shrine**; those shrines exist only in multiplayer games and are registered when one starts. Items are kept on death.
+- **Death is never permanent.** The multiplayer death dialog offers **Resume** (close the dialog and stay where you fell; Esc brings the choices back), **Respawn as Ghost** and **Exit Game**. A ghost walks but can't fight, take things or be targeted, and is drawn pale and see-through on every machine. It lives again after a minute or at a **Resurrection Shrine**; those shrines exist only in multiplayer games and are registered when one starts. What a dying player drops is the host's **Drop on Death** setting.
+- **Names over heads.** Every other player's name shows over their head (L hides the labels), colored by the team rules above.
 - **Chat** shows each line with the player's name, on every machine and in the session log (`[chat] Name: text`).
 
 ### Saving
@@ -127,7 +152,7 @@ Each joiner sends `ClientState` 15 times a second on the lossy lane: a sequence 
 
 | Id | Message | Direction | Lane |
 |---|---|---|---|
-| 1 | JoinRequest (protocol version, name) | joiner → host | reliable |
+| 1 | JoinRequest (protocol version, name, password) | joiner → host | reliable |
 | 2 | Input | joiner → host | reliable |
 | 3 | Chat | joiner → host | reliable |
 | 5 | ClientState (sequence, acknowledged update, pose) | joiner → host | lossy |
@@ -142,12 +167,17 @@ Each joiner sends `ClientState` 15 times a second on the lossy lane: a sequence 
 | 19–22 | LootTake, LootDrop, LootSpawn, LootGone | both | reliable |
 | 23 | ItemGive | via the host | reliable |
 | 24 / 25 | RecruitRequest / RecruitGrant | both | reliable |
-| 26 | PlayerHit (damage) | host → one joiner | reliable |
+| 26 | PlayerHit (damage, who struck: a player, or 255 for a monster) | host → one joiner | reliable |
 | 27 | PropBreak | via the host | reliable |
 | 28 | ActorSpawn | host → joiners | reliable |
-| 29 | Roster | host → all | reliable |
+| 29 | Roster (players, ready marks, teams) | host → all | reliable |
 | 30 | Snapshot (world update) | host → one joiner | lossy |
-| 31 | GameEnd (the host is leaving; the game is over) | host → all | reliable |
+| 31 | GameEnd (the reason: the host left, or the time limit ran out) | host → all | reliable |
+| 32 | Settings (the host's rules and the game clock) | host → all | reliable |
+| 33 | TeamPick | joiner → host | reliable |
+| 34 | Pause (asked by any player; the host's answer goes to all) | both | reliable |
+| 35 | PvpHit (target player, damage) | joiner → host, passed on as PlayerHit | reliable |
+| 36 | TeamChat | via the host, to the sender's team only | reliable |
 
 Ids 12 and 16 (the per-frame StateDelta and PlayerDelta before v8) are retired and not reused.
 
@@ -202,8 +232,8 @@ dotnet build src/SiegeFX.Net.Eos -c Release -p:EosSdkRoot="$PWD/../EOS/SDK" -p:E
 - Up to 8 players, and the game lives on the host's machine: there is no host migration.
 - A game hosted on the Internet screen takes joiners through Epic only, not by IP address.
 - After a crash, rejoining can take up to about a minute: Epic keeps the old connection open for about 45 s.
-- A multiplayer game starts in the first region; hosting from a saved game is not supported yet.
-- Companions hired in a co-op game are not kept with the character.
-- The original's Team and Start Location choices, Map Settings and Game Settings (teams, player-vs-player, drop on death, new characters only) are not there yet: co-op starts at the farm with everyone on one side.
-- Items are kept on death (the original offered the host an option to drop them).
+- Hosting from a saved game is not supported yet; the Utraean Peninsula (the original's multiplayer map) is not playable yet.
+- The party starts at one start location, the host's (the original let each player choose their own).
+- Co-op loads the single-player world. The original loaded multiplayer twins of some characters instead and had no companions to hire in multiplayer; here companions can still be hired, and they are not kept with the character.
+- In player-vs-player combat, area and chain spells still only hurt monsters.
 - There is no congestion control: on an uplink too slow for everything near every joiner, updates stay about half a second old instead of falling further behind.
