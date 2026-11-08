@@ -76,7 +76,7 @@ The host runs the world. Each player's machine owns that player. This is the fri
 |---|---|---|
 | Monsters and NPCs: AI, movement, life, death | host | sent to joiners 15 times a second (see below) |
 | Monsters a generator spawns | host | each spawn is announced under the host's id, so all machines name it the same |
-| Loot piles | host | piles carry a host-issued id; a joiner asks to take or drop, and only the host's answer changes a pile, so two players can never grab the same one |
+| Loot piles | host | piles carry a host-issued id; a joiner asks to take or drop, and only the host's answer changes a pile, so two players can never grab the same one. Each item travels with a potion's fill and a book's spells (protocol v10) |
 | Breakable props | whoever breaks one | the host passes it on to the others |
 | Hiring a companion | host | a joiner asks, the host grants it and tells everyone |
 | Your movement and pose | your machine | sent to the host 15 times a second; the host passes it on |
@@ -102,7 +102,7 @@ There are no manual saves or loads in a multiplayer game; everything saves itsel
 
 Every co-op game you host or join starts with the character you chose, so a joiner whose host quits keeps everything and brings it to the next game, with that host or another. Nothing is written until the saved character is on the player, so a load that fails can't overwrite it; a file that won't load is set aside under another name.
 
-Closing the window, **EXIT GAME**, and on Linux and macOS a logout, a shutdown or Ctrl+C in the terminal all close the game the normal way, so the saves on close run.
+Closing the window, **EXIT GAME**, and on Linux and macOS a logout, a shutdown or Ctrl+C in the terminal all close the game the normal way, so the saves on close run. On Windows, logging out or shutting down makes the same saves before Windows ends the game.
 
 ### When the host leaves
 
