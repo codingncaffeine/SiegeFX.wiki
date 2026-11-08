@@ -86,6 +86,8 @@ The host runs the world. Each player's machine owns that player. This is the fri
 
 ## In the game
 
+- **The multiplayer world.** The original's world carries twins: placements made for single player only (`is_multi_player = false`) and for multiplayer only (`is_single_player = false`). A co-op game loads the multiplayer ones, as the original did. The companions' multiplayer twins (Gyorn, Naidi, Zed, Rusk, Lorun, Merik, Ulora, Lord Bolingar and the rest) tell their story and start the multiplayer quests, but none offers to join, and no one sells pack mules: the party is the players. Trigger rows made for single player only (tutorial tips, moods with a multiplayer twin) are skipped.
+- **Monsters scale with the number of players.** `formulas.gas` `[mp_scaling]` sets a monster's life and experience value by player count, for one to eight players: life ×0.35, 0.5, 0.8, 1, 2.15, 3.1, 4.17, 5 and experience ×0.35, 0.59, 0.8, 1, 1.25, 1.5, 1.75, 2. The game is tuned for four. Every machine applies it alike, and re-applies it when a player joins or leaves (a monster keeps its share of life). Damage is not scaled.
 - **The leash.** If the host's camera can't see a player (judged a fifth of the screen past its edge), that player can't walk further away and is walked back toward the host, with "Too far from the host" on screen. It is off while a cutscene points the camera elsewhere.
 - **Death is never permanent.** The multiplayer death dialog offers **Resume** (close the dialog and stay where you fell; Esc brings the choices back), **Respawn as Ghost** and **Exit Game**. A ghost walks but can't fight, take things or be targeted, and is drawn pale and see-through on every machine. It lives again after a minute or at a **Resurrection Shrine**; those shrines exist only in multiplayer games and are registered when one starts. What a dying player drops is the host's **Drop on Death** setting.
 - **Names over heads.** Every other player's name shows over their head (L hides the labels), colored by the team rules above.
@@ -234,6 +236,5 @@ dotnet build src/SiegeFX.Net.Eos -c Release -p:EosSdkRoot="$PWD/../EOS/SDK" -p:E
 - After a crash, rejoining can take up to about a minute: Epic keeps the old connection open for about 45 s.
 - Hosting from a saved game is not supported yet; the Utraean Peninsula (the original's multiplayer map) is not playable yet.
 - The party starts at one start location, the host's (the original let each player choose their own).
-- Co-op loads the single-player world. The original loaded multiplayer twins of some characters instead and had no companions to hire in multiplayer; here companions can still be hired, and they are not kept with the character.
 - In player-vs-player combat, area and chain spells still only hurt monsters.
 - There is no congestion control: on an uplink too slow for everything near every joiner, updates stay about half a second old instead of falling further behind.
